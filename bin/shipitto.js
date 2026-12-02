@@ -22,7 +22,8 @@ Commands:
   validate [<file>...] [--base <ref>]      check fragments; with --base, require one on this branch
   title <text>                             check that a pull request title or commit subject starts with a type
   status [--json]                          print the version, the unreleased entries and the next versions
-  release <patch|minor|major|x.y.z>        bump the version files and fold the fragments into CHANGELOG.md
+  release <patch|minor|major|x.y.z> [--date <date>] [--dry-run]
+                                           bump the version files and fold the fragments into CHANGELOG.md
   notes <version> [--plain]                print a released section of CHANGELOG.md
   section <version> --date <date> [<fragment>...]
                                            write a released version's section from its fragments

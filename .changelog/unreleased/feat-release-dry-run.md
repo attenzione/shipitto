@@ -1,0 +1,2 @@
+- feat: `shipitto release --dry-run` makes every check and prints the version and the entries a release would write, and writes nothing
+- fix: `shipitto release` refuses a version below the current one, where `release 0.0.1` on a `1.0.0` repository was accepted
