@@ -303,6 +303,13 @@ The template holds four example jobs:
 | `assets`    | Builds something and attaches it to the release.                        |
 | `major-tag` | Moves the major tag (`v1`) to the release.                              |
 
+The `npm` job publishes through npm's
+[trusted publishing](https://docs.npmjs.com/trusted-publishers), so no token is stored or
+renewed. In the package's settings on npmjs.com, add a trusted publisher for GitHub Actions that
+names the repository and `publish.yml`. npm takes a trusted publisher only for a package that
+exists, so publish a new package's first version from a terminal. A trusted publisher that has
+not published within 2 days expires, so add it shortly before the release.
+
 Each job first checks that the release's tag is `v` and the version in `package.json`.
 
 ## Releasing shipitto

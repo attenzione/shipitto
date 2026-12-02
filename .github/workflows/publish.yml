@@ -4,7 +4,8 @@ name: Publish
 # publishes the package to npm, then moves the major tag (v1) that other repositories call the
 # reusable workflows by. This is templates/workflows/publish.yml with those two jobs uncommented.
 #
-# Needs the secret NPM_TOKEN, an npm access token that may publish @attenzione/shipitto.
+# Publishes through npm's trusted publishing, with no token: the package's settings on npmjs.com
+# name this repository and publish.yml as its trusted publisher.
 
 on:
   release:
@@ -21,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write # lets npm record where the package was built (provenance)
+      id-token: write # npm takes this run's OIDC token in place of an access token
     steps:
       - uses: actions/checkout@v7
 
@@ -40,13 +41,16 @@ jobs:
           node-version-file: package.json
           registry-url: https://registry.npmjs.org
 
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install --global npm@latest
+
       - run: node --test
 
       # A prerelease goes out under the dist-tag "next", so that "latest" stays the last release.
-      - run: npm publish --provenance --access public --tag "$DIST_TAG"
+      # npm adds provenance by itself when the repository is public.
+      - run: npm publish --access public --tag "$DIST_TAG"
         env:
           DIST_TAG: ${{ github.event.release.prerelease && 'next' || 'latest' }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   major-tag:
     name: Move the major tag
