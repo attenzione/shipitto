@@ -5,6 +5,7 @@ import fragment from '../src/fragment.js';
 import notes from '../src/notes.js';
 import section from '../src/section.js';
 import status from '../src/status.js';
+import title from '../src/title.js';
 import { CHANGELOG, commit, context, makeRepo, read, run, write } from './helpers.js';
 
 const RELEASED =
@@ -182,5 +183,65 @@ describe('status', () => {
     await status([], ctx);
     assert.match(ctx.out[0], /\nPull requests: off, work ships straight to the default branch\n/);
     assert.match(ctx.out[0], /\nUnreleased: nothing\n/);
+  });
+});
+
+describe('title', () => {
+  async function check(args, env = {}) {
+    const ctx = context(makeRepo({}, { git: false }), env);
+    return { code: await title(args, ctx), ...ctx };
+  }
+
+  it('accepts a title that starts with a type', async () => {
+    for (
+      const text of [
+        'feat: add a thing',
+        'fix(api): mend another',
+        'refactor!: drop the old way',
+        'chore(deps)!: bump a thing from 1 to 2',
+        'chore: release v1.2.3',
+      ]
+    ) {
+      const { code, err, out } = await check([text]);
+
+      assert.equal(code, 0, text);
+      assert.deepEqual([err, out], [[], []]);
+    }
+  });
+
+  it('fails a title without a type, and names the types', async () => {
+    for (const text of ['Add a thing', 'feature: add a thing', 'feat:add a thing', 'feat: ', 'Fix: a thing']) {
+      const { code, err, out } = await check([text]);
+
+      assert.equal(code, 1, text);
+      assert.deepEqual(out, []);
+      assert.equal(
+        err[0],
+        'shipitto: Title does not start with a type. Expected one of build, chore, ci, docs, feat, fix, perf, '
+          + `refactor, revert, style, test, then ": " and a description. Got: "${text}"`,
+      );
+    }
+  });
+
+  it('reads a title that starts with a dash after "--"', async () => {
+    assert.equal((await check(['--', '--help'])).code, 1);
+    assert.equal((await check(['--', 'fix: read --help as a title'])).code, 0);
+  });
+
+  it('writes an annotation under GitHub Actions', async () => {
+    const { code, err, out } = await check(['100% done'], { GITHUB_ACTIONS: 'true' });
+
+    assert.equal(code, 1);
+    assert.deepEqual(err, []);
+    assert.match(out[0], /^::error::Title does not start with a type\. .* Got: "100%25 done"$/);
+  });
+
+  it('fails without exactly one title', async () => {
+    for (const args of [[], ['feat: one', 'feat: two']]) {
+      const { code, err } = await check(args);
+
+      assert.equal(code, 1);
+      assert.deepEqual(err, ['Usage: shipitto title <text>']);
+    }
   });
 });

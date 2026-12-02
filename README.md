@@ -160,6 +160,7 @@ Run a command as `pnpm exec shipitto <command>`.
 | `shipitto init`                                                       | Scaffolds the repository, as [Install](#install) lists. Never overwrites a file.                                                                                                                                                        |
 | `shipitto fragment [--branch <name>]`                                 | Prints where the fragment of the current branch, or the named one, belongs.                                                                                                                                                             |
 | `shipitto validate [<file>...] [--base <ref>]`                        | Checks the given fragments, or every unreleased one. With `--base`, checks the fragments the branch adds since it left `<ref>`, and fails when it adds none. Exits 1 on any problem. Under GitHub Actions the problems are annotations. |
+| `shipitto title <text>`                                               | Checks that a pull request title or a commit subject starts with a type, as an entry does. Exits 1 when it does not. Under GitHub Actions the problem is an annotation.                                                                 |
 | `shipitto status [--json]`                                            | Prints the version, the unreleased entries in release order, the version each bump gives and a suggested bump.                                                                                                                          |
 | `shipitto release <patch\|minor\|major\|x.y.z> [--date <YYYY-MM-DD>]` | Writes the new version to the version files, adds its section to `CHANGELOG.md`, moves the fragments to `.changelog/releases/<version>/`, and prints the version and the entries. Writes nothing when a fragment is malformed.          |
 | `shipitto notes <version> [--plain]`                                  | Prints the entries of a released version. `--plain` drops code spans, for a tag message.                                                                                                                                                |
@@ -191,18 +192,31 @@ before a pull request, and the release steps beyond the version files and `CHANG
 
 ## Workflows
 
-Fail a pull request that adds no fragment, and check the ones it adds. A draft, a `release/`
-branch and a pull request labelled `no-changelog` are skipped:
+Fail a pull request that adds no fragment, and check the ones it adds. A `release/` branch and a
+pull request labelled `no-changelog` need no fragment. The same workflow fails a pull request
+whose title does not start with a type, because a squash merge makes the title the commit subject
+on the default branch. A draft is not checked:
 
 ```yaml
 on:
   pull_request:
-    types: [labeled, opened, ready_for_review, reopened, synchronize, unlabeled]
+    types:
+      - edited
+      - labeled
+      - opened
+      - ready_for_review
+      - reopened
+      - synchronize
+      - unlabeled
 
 jobs:
   changelog:
     uses: attenzione/shipitto/.github/workflows/changelog.yml@v1
 ```
+
+Dependabot's pull requests are checked too. It writes typed titles in a repository whose commits
+are typed, and `commit-message: { prefix: chore, include: scope }` in `.github/dependabot.yml`
+makes that certain.
 
 Write and commit the fragment for each Dependabot pull request:
 
@@ -239,6 +253,7 @@ Both take these inputs:
 | `node-version-file`  | `package.json`                                 | Where the Node to run on is declared.                                                   |
 | `node-version`       | none                                           | A Node version that overrides `node-version-file`, for a repository that declares none. |
 | `skip-branch-prefix` | `release/`                                     | `changelog.yml` only: head branches with this prefix need no fragment.                  |
+| `check-title`        | `true`                                         | `changelog.yml` only: whether the pull request's title has to start with a type.        |
 
 ## Publish template
 

@@ -65,7 +65,7 @@ the user, and correct `branches:` in that file when it is not the default.
 | `.changelog/unreleased/`, `.changelog/releases/` | The fragments waiting for a release, and those of each released version. |
 | `CHANGELOG.md`                                   | The changelog's header and its `[Unreleased]` section.                   |
 | `.shipitto.json`                                 | The configuration.                                                       |
-| `.github/workflows/changelog.yml`                | Fails a pull request that adds no fragment.                              |
+| `.github/workflows/changelog.yml`                | Fails a pull request that adds no fragment, or whose title has no type.  |
 | `.github/workflows/dependabot-fragment.yml`      | Writes the fragment for each Dependabot pull request.                    |
 | `.github/workflows/publish.yml`                  | Commented-out examples of what to publish when a release is released.    |
 | `.github/release.yml`                            | How GitHub groups pull requests in a release's description.              |

@@ -186,7 +186,9 @@ Part of #N (short description)
 
 - Start with a conventional type and a colon, from the set a changelog fragment uses: `build`,
   `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`. A squash
-  merge makes the title the commit subject on the default branch.
+  merge makes the title the commit subject on the default branch. The fragment check fails a
+  pull request whose title has no type; `pnpm exec shipitto title -- "<title>"` runs the same
+  check.
 - Lowercase after the colon, no trailing period, written as an outcome:
   `fix: stop the upload dialog from closing on a failed upload`.
 - Pick the type of the fragment's headline. With several headlines, take the one of highest

@@ -1,17 +1,26 @@
 name: Changelog
 
-# Reusable: fails a pull request that adds no fragment under .changelog/unreleased/, and checks the
-# fragments it does add. Call it from the repository's own pull request workflow:
+# Reusable: fails a pull request that adds no fragment under .changelog/unreleased/, checks the
+# fragments it does add, and checks that its title starts with a type. Call it from the
+# repository's own pull request workflow:
 #
 #   on:
 #     pull_request:
-#       types: [labeled, opened, ready_for_review, reopened, synchronize, unlabeled]
+#       types:
+#         - edited
+#         - labeled
+#         - opened
+#         - ready_for_review
+#         - reopened
+#         - synchronize
+#         - unlabeled
 #   jobs:
 #     changelog:
 #       uses: attenzione/shipitto/.github/workflows/changelog.yml@v1
 #
 # The label types matter: the `no-changelog` escape hatch is read from the event payload, so
-# labelling a pull request after opening it has to run the check again. The github context is the
+# labelling a pull request after opening it has to run the check again. `edited` does the same for
+# a changed title, which a squash merge makes the commit subject. The github context is the
 # caller's, so every check below reads the caller's pull request. The CLI version is the one the
 # caller pins in its package.json, and Node is the one it declares there. In shipitto itself, which
 # cannot depend on itself, the checked-out CLI runs instead.
@@ -35,14 +44,24 @@ on:
         description: Head branches with this prefix need no fragment. A release pull request moves fragments and adds none.
         type: string
         default: release/
+      check-title:
+        description: Whether the pull request's title has to start with a type, as a changelog entry does. A squash merge makes the title the commit subject.
+        type: boolean
+        default: true
 
 jobs:
   changelog:
     name: ${{ inputs.name }}
     runs-on: ubuntu-latest
-    if: ${{ !github.event.pull_request.draft && !(inputs.skip-branch-prefix != '' && startsWith(github.head_ref, inputs.skip-branch-prefix)) && !contains(github.event.pull_request.labels.*.name, 'no-changelog') }}
+    # A draft is not checked. Nor is a pull request that has nothing to check: one that needs no
+    # fragment, in a repository that does not check titles.
+    if: ${{ !github.event.pull_request.draft && (inputs.check-title || !((inputs.skip-branch-prefix != '' && startsWith(github.head_ref, inputs.skip-branch-prefix)) || contains(github.event.pull_request.labels.*.name, 'no-changelog'))) }}
     permissions:
       contents: read
+    env:
+      # A release pull request moves fragments and adds none, and `no-changelog` waives the fragment.
+      # Neither waives the title.
+      NEEDS_FRAGMENT: ${{ !((inputs.skip-branch-prefix != '' && startsWith(github.head_ref, inputs.skip-branch-prefix)) || contains(github.event.pull_request.labels.*.name, 'no-changelog')) }}
     steps:
       # The whole history: the check compares the branch with the point where it left its base.
       - name: Checkout code
@@ -70,12 +89,23 @@ jobs:
           fi
           echo "command=npx --yes @attenzione/shipitto@${VERSION}" >> "$GITHUB_OUTPUT"
 
+      # After "--", so that a title that starts with a dash is read as the title.
+      - name: Check the pull request title
+        if: inputs.check-title
+        env:
+          SHIPITTO: ${{ steps.tools.outputs.command }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: $SHIPITTO title -- "$TITLE"
+
+      # Runs after a failed title check too, so that one run reports both problems.
       - name: Check the changelog fragment
+        id: fragment
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' && env.NEEDS_FRAGMENT == 'true' }}
         env:
           BASE: ${{ github.base_ref }}
           SHIPITTO: ${{ steps.tools.outputs.command }}
         run: $SHIPITTO validate --base "origin/$BASE"
 
       - name: Say how to skip the check
-        if: failure()
+        if: ${{ failure() && steps.fragment.outcome == 'failure' }}
         run: echo "::notice::A pull request that needs no changelog entry can skip this check with the 'no-changelog' label."
