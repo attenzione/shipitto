@@ -1,0 +1,54 @@
+{
+  "name": "@attenzione/shipitto",
+  "version": "0.0.0",
+  "description": "Ship it to GitHub: changelog fragments, version bumps, pull requests and releases for any repository, as a zero-dependency CLI, agent skills and reusable workflows.",
+  "keywords": [
+    "agent-skills",
+    "changelog",
+    "dependabot",
+    "github-actions",
+    "keep-a-changelog",
+    "pull-request",
+    "release",
+    "semver"
+  ],
+  "homepage": "https://github.com/attenzione/shipitto#readme",
+  "bugs": {
+    "url": "https://github.com/attenzione/shipitto/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/attenzione/shipitto.git"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/attenzione"
+    },
+    {
+      "type": "ko-fi",
+      "url": "https://ko-fi.com/axeriano"
+    }
+  ],
+  "license": "MIT",
+  "author": "Sergey Margaritov (https://github.com/attenzione)",
+  "type": "module",
+  "bin": {
+    "shipitto": "bin/shipitto.js"
+  },
+  "files": [
+    "bin",
+    "skills",
+    "src",
+    "templates"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

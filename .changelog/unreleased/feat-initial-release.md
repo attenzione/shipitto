@@ -1,0 +1,4 @@
+- feat: ship code to GitHub with one CLI, eight agent skills and two reusable workflows
+  - `shipitto` validates changelog fragments, bumps the version files and folds the fragments into `CHANGELOG.md`
+  - the `commit`, `push`, `pull-request`, `git-audit`, `changelog-fragment`, `dependency-fragment`, `release-it` and `shipitto-setup` skills cover the way from a change to a published release
+  - the reusable workflows fail a pull request that adds no fragment, and write the fragment for a Dependabot pull request

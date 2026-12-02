@@ -1,0 +1,250 @@
+---
+name: shipitto-setup
+description: 'Set a repository up for shipitto: scaffold .changelog/, CHANGELOG.md, .shipitto.json and the workflows, find the files that carry the version, choose whether the repository ships through pull requests, create the labels, and optionally rebuild the changelog and its fragments from git history. Use when: adopting shipitto in a repository, or the user says "set up shipitto", "init shipitto", "adopt shipitto" or "rebuild the changelog from history". Trigger words: shipitto setup, set up shipitto, init shipitto, adopt shipitto, changelog setup, rebuild changelog, backfill changelog.'
+---
+
+# shipitto setup
+
+Prepare a repository for the other shipitto skills. Each step that changes the repository's
+settings on GitHub, or rewrites a file that exists, asks the user first.
+
+## 1. Install
+
+```bash
+pnpm add --save-dev --save-exact @attenzione/shipitto
+```
+
+The version is pinned exactly: the reusable workflows read it from `package.json` and run that
+version.
+
+The package ships its skills in its `skills/` folder: `commit`, `push`, `pull-request`,
+`git-audit`, `changelog-fragment`, `dependency-fragment`, `release-it` and `shipitto-setup`.
+After `pnpm add`, pnpm reports the package as awaiting approval for them. Approve it:
+
+```bash
+pnpm approve @attenzione/shipitto
+```
+
+pnpm writes the permission to `pnpm-workspace.yaml` and links the skills on every install:
+
+```yaml
+skills:
+  dirs:
+    - .claude/skills
+
+permissions:
+  "@attenzione/shipitto":
+    skills: true
+```
+
+`skills.dirs` is optional and names the folder the agent reads skills from; use the one the
+repository already has. pnpm keeps the links out of git with an ignore file in that folder.
+
+A repository that manages skills with the `skills` CLI adds them one by one instead, which
+records them in `skills-lock.json`:
+
+```bash
+pnpm skills add ./node_modules/@attenzione/shipitto/skills/<name>
+```
+
+Skip this step when the package and the skills are already in place.
+
+## 2. Scaffold
+
+```bash
+pnpm exec shipitto init
+```
+
+`init` creates the files below and leaves any that exist as they are. Show the user its output.
+
+| File | Purpose |
+| --- | --- |
+| `.changelog/unreleased/`, `.changelog/releases/` | The fragments waiting for a release, and those of each released version. |
+| `CHANGELOG.md` | The changelog's header and its `[Unreleased]` section. |
+| `.shipitto.json` | The configuration. |
+| `.github/workflows/changelog.yml` | Fails a pull request that adds no fragment. |
+| `.github/workflows/dependabot-fragment.yml` | Writes the fragment for each Dependabot pull request. |
+| `.github/workflows/publish.yml` | Commented-out examples of what to publish when a release is released. |
+| `.github/release.yml` | How GitHub groups pull requests in a release's description. |
+
+When `CHANGELOG.md` existed before, `init` did not touch it. Step 8 decides what happens to it.
+
+## 3. Find the version files
+
+shipitto bumps `package.json` unless `.shipitto.json` lists other files. Look for every other
+file that carries the version:
+
+```bash
+git grep -n -F "<current version>" -- . ':!*lock*' ':!CHANGELOG.md' ':!.changelog'
+```
+
+Sort the hits into three groups, and ask the user to confirm them:
+
+| Group | Example | What to do |
+| --- | --- | --- |
+| A file a person edits | a `VERSION` file, a package manifest, an image label in a build file | Add it to `versionFiles`. |
+| A file generated from another | a manifest composed from parts, a lockfile that records the package's own version | Leave it out, and write the command that regenerates it into the release steps of step 6. |
+| A coincidence | a dependency that happens to have the same version | Ignore it. |
+
+An entry of `versionFiles` is a path, or a path with a pattern. A bare path covers a `.json` file
+(its top-level `version` key) and a file that holds nothing but the version. Every other format
+needs a pattern: a regular expression whose one capture group is the version. shipitto replaces
+the first match.
+
+```json
+{
+  "versionFiles": [
+    "package.json",
+    "VERSION",
+    { "path": "Cargo.toml", "pattern": "^version = \"(.+)\"" },
+    { "path": "example.gemspec", "pattern": "\\.version\\s*=\\s*\"(.+)\"" },
+    { "path": "Dockerfile", "pattern": "org\\.opencontainers\\.image\\.version=\"(.+)\"" }
+  ]
+}
+```
+
+Check the result: `pnpm exec shipitto status` prints the version, or names the file whose pattern
+finds nothing or whose version differs from the others.
+
+## 4. Choose how the repository ships
+
+Ask the user, then write `pullRequests` to `.shipitto.json`:
+
+| Value | Meaning |
+| --- | --- |
+| `{ "draft": true }` | Work ships through pull requests, opened as drafts. This is the default. |
+| `{ "draft": false }` | Work ships through pull requests, opened ready for review. |
+| `false` | No pull requests: commits go straight to the default branch, and `release-it` commits, tags and publishes in one run. |
+
+In a repository that uses pull requests, create the two labels the skills and the workflows
+refer to, unless they exist:
+
+```bash
+gh label create release --description "Release pull request" --color 0E8A16
+gh label create no-changelog --description "Needs no changelog fragment" --color EDEDED
+```
+
+## 5. Check the merge settings
+
+A squash merge makes the pull request's title the commit subject on the default branch, which is
+why every title carries a type.
+
+```bash
+gh repo view --json squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed,deleteBranchOnMerge
+```
+
+When squash merging is off, or merged branches are kept, show the user the current settings and
+offer `gh repo edit --enable-squash-merge --delete-branch-on-merge`. Change nothing without a
+yes.
+
+## 6. Describe shipping in the repository's AGENTS.md
+
+Offer to add a short section to `AGENTS.md` (or `CLAUDE.md`, when that is the file the
+repository uses). The `release-it` skill reads its release steps.
+
+```markdown
+## Shipping
+
+This repository ships with [shipitto](https://github.com/attenzione/shipitto).
+
+- Every change adds a fragment under `.changelog/unreleased/` (the `changelog-fragment` skill).
+- "commit", "push" and "pr" run the `commit`, `push` and `pull-request` skills.
+- "release it" runs the `release-it` skill.
+
+### Checks before a pull request
+
+<the commands to run, or "the commands the CI workflow runs">
+
+### Release steps
+
+<what a release needs beyond the version files and CHANGELOG.md, or "none">
+```
+
+Fill the two placeholders from what the repository does: its CI workflow, and the generated
+files found in step 3.
+
+## 7. Fit the repository's own tooling
+
+- When the repository lints Markdown, a fragment fails a rule that wants a heading on the first
+  line. Offer to switch that rule off for `.changelog/`, in the way the linter supports.
+- When the repository has a formatter, run it on `CHANGELOG.md` and the scaffolded files once,
+  and say what it changed.
+- Open `.github/workflows/publish.yml` with the user. Every line is commented out. Ask whether
+  to uncomment one of its example jobs now: publish to npm, push a Docker image, attach build
+  output to the release, or move a major tag.
+
+## 8. Rebuild the changelog from git history
+
+Ask whether to rebuild the changelog and its fragments from the repository's history. The
+rebuild replaces `CHANGELOG.md`, so the answer is the user's. Skip to step 9 on a no.
+
+### Find the releases
+
+A release is a semver tag (`git tag --list --sort=version:refname`, with or without a `v`). In a
+repository that never tagged, a release is each commit that changed the version in a version
+file:
+
+```bash
+git log --reverse --format='%H %as' -G'<version pattern>' -- <version file>
+git show <commit>:<version file>    # the version at that commit
+```
+
+Write the list down, oldest first, as version, commit and date (`git log -1 --format=%as <ref>`),
+and show it to the user before writing anything.
+
+### Keep the old changelog
+
+```bash
+mkdir -p .changelog/archive
+git mv CHANGELOG.md .changelog/archive/CHANGELOG-<today>.md
+pnpm exec shipitto init
+```
+
+The archived file stays a source for the wording of the entries.
+
+### Write each release, oldest first
+
+For each release, read what it contains:
+
+```bash
+git log --first-parent --reverse --format='%H %s' <previous release>..<this release>
+gh pr view <N> --json title,body    # for a subject that ends in (#N)
+```
+
+Write one fragment per change into `.changelog/releases/<version>/`, named
+`<type>-<short-kebab-summary>.md`, by the rules of the `changelog-fragment` skill:
+
+- a commit with nothing to say on its own (a version bump, a formatting pass, a fix to a change
+  made in the same release) gets no fragment, or becomes a sub-bullet of the change it serves;
+- a dependency bump follows the `dependency-fragment` skill;
+- state only what the commit, its pull request or the archived changelog supports. Where the
+  history does not say why, leave the reason out.
+
+Then check the fragments and write the section, naming the fragments newest first:
+
+```bash
+pnpm exec shipitto validate .changelog/releases/<version>/*.md
+pnpm exec shipitto section <version> --date <YYYY-MM-DD> <newest fragment> ... <oldest fragment>
+```
+
+`section` puts the version at its place in `CHANGELOG.md`, newest version first, and writes over
+the section when it runs again for the same version.
+
+### Write what is not released yet
+
+The commits after the last release become fragments in `.changelog/unreleased/`, by the same
+rules. The next `release-it` run folds them in.
+
+### Leave the tags alone
+
+The rebuild creates no tag for a past version. Show the user the new `CHANGELOG.md` and the
+number of fragments per version, and let them read it before it is committed.
+
+## 9. Ship the setup
+
+Commit the setup through the repository's own way of shipping: the `pull-request` skill, or
+`commit` and `push` in a repository without pull requests. Its fragment:
+
+```markdown
+- build: adopt shipitto for changelog fragments, pull requests and releases
+```

@@ -1,0 +1,81 @@
+name: Changelog
+
+# Reusable: fails a pull request that adds no fragment under .changelog/unreleased/, and checks the
+# fragments it does add. Call it from the repository's own pull request workflow:
+#
+#   on:
+#     pull_request:
+#       types: [labeled, opened, ready_for_review, reopened, synchronize, unlabeled]
+#   jobs:
+#     changelog:
+#       uses: attenzione/shipitto/.github/workflows/changelog.yml@v1
+#
+# The label types matter: the `no-changelog` escape hatch is read from the event payload, so
+# labelling a pull request after opening it has to run the check again. The github context is the
+# caller's, so every check below reads the caller's pull request. The CLI version is the one the
+# caller pins in its package.json, and Node is the one it declares there. In shipitto itself, which
+# cannot depend on itself, the checked-out CLI runs instead.
+
+on:
+  workflow_call:
+    inputs:
+      name:
+        description: The job's name, shown in the check after the caller's workflow and job names.
+        type: string
+        default: Fragment check
+      node-version:
+        description: A Node version to run on, in place of the one node-version-file declares.
+        type: string
+        default: ""
+      node-version-file:
+        description: The file that declares the Node to run on. In package.json, actions/setup-node reads volta.node, devEngines.runtime, then engines.node.
+        type: string
+        default: package.json
+      skip-branch-prefix:
+        description: Head branches with this prefix need no fragment. A release pull request moves fragments and adds none.
+        type: string
+        default: release/
+
+jobs:
+  changelog:
+    name: ${{ inputs.name }}
+    runs-on: ubuntu-latest
+    if: ${{ !github.event.pull_request.draft && !(inputs.skip-branch-prefix != '' && startsWith(github.head_ref, inputs.skip-branch-prefix)) && !contains(github.event.pull_request.labels.*.name, 'no-changelog') }}
+    permissions:
+      contents: read
+    steps:
+      # The whole history: the check compares the branch with the point where it left its base.
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          node-version-file: ${{ inputs.node-version-file }}
+
+      - name: Resolve the pinned shipitto
+        id: tools
+        run: |
+          if [[ "$(jq -r '.name // empty' package.json)" == "@attenzione/shipitto" ]]; then
+            echo "command=node bin/shipitto.js" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          VERSION=$(jq -r '.devDependencies["@attenzione/shipitto"] // empty' package.json)
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error file=package.json::devDependencies must pin @attenzione/shipitto to an exact version, got \"${VERSION}\"."
+            exit 1
+          fi
+          echo "command=npx --yes @attenzione/shipitto@${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Check the changelog fragment
+        env:
+          BASE: ${{ github.base_ref }}
+          SHIPITTO: ${{ steps.tools.outputs.command }}
+        run: $SHIPITTO validate --base "origin/$BASE"
+
+      - name: Say how to skip the check
+        if: failure()
+        run: echo "::notice::A pull request that needs no changelog entry can skip this check with the 'no-changelog' label."

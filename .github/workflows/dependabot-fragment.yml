@@ -1,0 +1,17 @@
+name: Dependabot fragment
+
+# Runs this repository's own Dependabot workflow from the base branch, which in turn runs the
+# checked-out CLI rather than a published version.
+
+on:
+  pull_request_target:
+    branches: [main]
+    # `@dependabot recreate` force-pushes over the fragment commit, so it has to be added again.
+    types: [opened, reopened, synchronize]
+
+jobs:
+  changelog:
+    uses: ./.github/workflows/dependabot.yml
+    permissions:
+      contents: write
+      pull-requests: read
