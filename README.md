@@ -1,4 +1,4 @@
-# shipitto
+# ship-it-to
 
 shipitto (read it as "ship it to") takes a change from a working tree to a published GitHub
 Release: commit, push, pull request, changelog, version bump, tag and release. It is a
