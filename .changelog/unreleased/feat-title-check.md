@@ -1,0 +1,5 @@
+- feat: the fragment check fails a pull request whose title does not start with a type, since a squash merge makes the title the commit subject
+  - `shipitto title <text>` runs the check on a title or a commit subject
+  - the reusable workflow takes `check-title`, on by default; a `release/` branch and a `no-changelog` label waive the fragment, not the title
+  - a caller adds `edited` to its `pull_request` types, so that a changed title is checked again
+  - this repository's Dependabot configuration asks for typed titles

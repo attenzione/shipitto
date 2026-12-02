@@ -70,7 +70,8 @@ pnpm exec shipitto validate <file>   # its format
 git log --format='%s%n%b' origin/<base>..HEAD
 ```
 
-Each subject is one line, `<type>: <outcome>`. Flag any commit with a `Co-Authored-By` trailer
+Each subject is one line, `<type>: <outcome>`. `pnpm exec shipitto title -- "<subject>"` checks
+the type, and exits 1 for a subject without one. Flag any commit with a `Co-Authored-By` trailer
 or a line saying a tool generated it.
 
 ### 6. Secrets and stray content

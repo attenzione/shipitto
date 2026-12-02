@@ -8,6 +8,10 @@ export const RELEASES_DIR = '.changelog/releases';
 // Conventional commit types, accepted as the prefix of a top-level bullet.
 export const TYPES = ['build', 'chore', 'ci', 'docs', 'feat', 'fix', 'perf', 'refactor', 'revert', 'style', 'test'];
 
+// "feat: ", "feat(scope): " or, for a breaking change, "feat!: ", then the description. An entry,
+// a commit subject and a pull request title all start this way.
+export const TYPE_PREFIX = new RegExp(`^(${TYPES.join('|')})(\\([^)]+\\))?!?: \\S`);
+
 // A release tag is "v" and a version. A moving major tag such as "v1" is not one.
 const RELEASE_TAG = 'v[0-9]*.[0-9]*.[0-9]*';
 

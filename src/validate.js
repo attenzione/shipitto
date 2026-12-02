@@ -2,12 +2,9 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { compareBytes, git, isFragment, TYPES, UNRELEASED_DIR, unreleasedFragments } from './fragments.js';
+import { compareBytes, git, isFragment, TYPE_PREFIX, TYPES, UNRELEASED_DIR, unreleasedFragments } from './fragments.js';
 
 const TOP_LEVEL_BULLET = /^- (.*)/;
-
-// "feat: ", "feat(scope): " or, for a breaking change, "feat!: ".
-const TYPE_PREFIX = new RegExp(`^(${TYPES.join('|')})(\\([^)]+\\))?!?: \\S`);
 
 // A dependency list sits under a "chore: update …" bullet,
 // one "  - name (old → new)" or "  - name (version)" entry per line.

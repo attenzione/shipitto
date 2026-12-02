@@ -9,9 +9,10 @@ import notes from '../src/notes.js';
 import release from '../src/release.js';
 import section from '../src/section.js';
 import status from '../src/status.js';
+import title from '../src/title.js';
 import validate from '../src/validate.js';
 
-const COMMANDS = { dependabot, fragment, init, notes, release, section, status, validate };
+const COMMANDS = { dependabot, fragment, init, notes, release, section, status, title, validate };
 
 const USAGE = `Usage: shipitto <command> [args]
 
@@ -19,6 +20,7 @@ Commands:
   init                                     scaffold .changelog/, CHANGELOG.md, the config and the workflows
   fragment [--branch <name>]               print where the fragment of a branch belongs
   validate [<file>...] [--base <ref>]      check fragments; with --base, require one on this branch
+  title <text>                             check that a pull request title or commit subject starts with a type
   status [--json]                          print the version, the unreleased entries and the next versions
   release <patch|minor|major|x.y.z>        bump the version files and fold the fragments into CHANGELOG.md
   notes <version> [--plain]                print a released section of CHANGELOG.md
