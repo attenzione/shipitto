@@ -186,7 +186,11 @@ files found in step 3.
   and say what it changed.
 - Open `.github/workflows/publish.yml` with the user. Every line is commented out. Ask whether
   to uncomment one of its example jobs now: publish to npm, push a Docker image, attach build
-  output to the release, or move a major tag.
+  output to the release, or move a major tag. The npm job publishes through npm's trusted
+  publishing, with no token. Tell the user to add a trusted publisher for the repository and
+  `publish.yml` in the package's settings on npmjs.com. A package not yet on npm has to publish
+  its first version from a terminal, since npm takes a trusted publisher only for a package that
+  exists.
 
 ## 8. Rebuild the changelog from git history
 

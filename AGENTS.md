@@ -48,10 +48,16 @@ pnpm format:check
 ### Release steps
 
 None beyond what `shipitto release` writes. Publishing the GitHub Release starts
-`.github/workflows/publish.yml`, which publishes to npm and moves the `v1` tag.
+`.github/workflows/publish.yml`, which publishes to npm through trusted publishing, with no token,
+and moves the `v1` tag.
 
 The first release is `1.0.0`. Name it as the version, `shipitto release 1.0.0`, and not as a bump
 level: from `0.0.0` every level gives a `0.x` version. The templates and the README call the
 reusable workflows as `@v1`, and the publish workflow moves the tag of the major it releases, so
 a `0.x` release would move `v0` and leave `@v1` pointing at nothing. `test/major-tag.test.js`
 fails when those references and the package's major disagree.
+
+Before `1.0.0`, the package has to exist on npm, as `0.0.0` published once from a terminal,
+with a trusted publisher for this repository and `publish.yml` in its settings on npmjs.com.
+Release `1.0.0` within 2 days of adding the trusted publisher: npm drops one that has not
+published by then.

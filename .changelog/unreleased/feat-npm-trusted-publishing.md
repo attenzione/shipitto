@@ -1,0 +1,3 @@
+- feat: the publish template's npm job publishes through npm's trusted publishing, with no token to store or renew
+  - the job updates npm to the version trusted publishing needs, and drops `--provenance`, which npm adds by itself from a public repository
+  - shipitto's own publish workflow publishes the same way
