@@ -1,0 +1,2 @@
+- fix: an entry wrapped onto indented lines reaches `CHANGELOG.md` whole, where a release kept its first line and dropped the rest
+  - `shipitto status` and `shipitto section` print the joined entry too
