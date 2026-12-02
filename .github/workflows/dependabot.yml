@@ -15,7 +15,7 @@ name: Dependabot
 #         contents: write
 #         pull-requests: read
 #       secrets:
-#         token: ${{ secrets.SHIPITTO_TOKEN }}
+#         token: ${{ secrets.CHANGELOG_TOKEN }}
 #
 # GitHub starts no workflow for a push made with GITHUB_TOKEN, so without `token` no check runs on
 # the fragment commit, and a pull request whose checks are required cannot merge. A fine-grained

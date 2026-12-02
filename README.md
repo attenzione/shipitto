@@ -212,13 +212,13 @@ jobs:
       contents: write
       pull-requests: read
     secrets:
-      token: ${{ secrets.SHIPITTO_TOKEN }}
+      token: ${{ secrets.CHANGELOG_TOKEN }}
 ```
 
 The `token` secret is optional. GitHub starts no workflow for a push made with the default
 `GITHUB_TOKEN`, so without it no check runs on the fragment commit, and a pull request whose
 checks are required cannot merge. Create a fine-grained personal access token limited to the
-repository, with Contents read and write, and store it as `SHIPITTO_TOKEN` in both the Dependabot
+repository, with Contents read and write, and store it as `CHANGELOG_TOKEN` in both the Dependabot
 secrets and the Actions secrets: a run that Dependabot starts reads only the first, and a run that
 a maintainer starts by reopening the pull request reads only the second. The workflow `init`
 writes already passes it. Without the secret, the fragment is pushed with `GITHUB_TOKEN`, as

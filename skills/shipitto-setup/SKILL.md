@@ -69,7 +69,7 @@ pnpm exec shipitto init
 
 When `CHANGELOG.md` existed before, `init` did not touch it. Step 8 decides what happens to it.
 
-The Dependabot workflow pushes each fragment with the `SHIPITTO_TOKEN` secret when the repository
+The Dependabot workflow pushes each fragment with the `CHANGELOG_TOKEN` secret when the repository
 has one, and with `GITHUB_TOKEN` otherwise. A push made with `GITHUB_TOKEN` starts no workflow, so
 no check runs on the fragment commit, and a required check then blocks the merge. Tell the user,
 and point them at the token section of shipitto's README. Only they can create the token: a
