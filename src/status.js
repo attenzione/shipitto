@@ -2,7 +2,7 @@ import { parseArgs } from 'node:util';
 
 import { loadConfig } from './config.js';
 import { entryLines, unreleased } from './fragments.js';
-import { bump, BUMPS, currentVersion } from './versionfiles.js';
+import { bump, BUMPS, currentVersion, isPrerelease, nextVersion } from './versionfiles.js';
 
 const BREAKING = /^- \w+(\([^)]+\))?!:/;
 const FEATURE = /^- feat(\([^)]+\))?!?:/;
@@ -20,12 +20,17 @@ export async function readStatus(cwd) {
   const fragments = await unreleased(cwd);
   const entries = fragments.flatMap(entryLines);
 
+  // On a prerelease the choice is the next one or the final version, and no bump is suggested.
+  const train = isPrerelease(version);
+
   return {
     entries,
     fragments: fragments.map(({ name }) => name),
-    next: Object.fromEntries(BUMPS.map((level) => [level, bump(version, level)])),
+    next: train
+      ? { pre: nextVersion(version, 'pre'), final: nextVersion(version, 'final') }
+      : Object.fromEntries(BUMPS.map((level) => [level, bump(version, level)])),
     pullRequests: config.pullRequests,
-    suggested: suggestedBump(version, entries),
+    suggested: train ? null : suggestedBump(version, entries),
     version,
   };
 }
@@ -55,8 +60,8 @@ export default async function status(args, { cwd, stdout }) {
       count ? `Unreleased (${count} ${count === 1 ? 'fragment' : 'fragments'}):` : 'Unreleased: nothing',
       ...state.entries,
       '',
-      `Suggested bump: ${state.suggested}`,
-      ...BUMPS.map((level) => `  ${level}  ${state.next[level]}`),
+      state.suggested ? `Suggested bump: ${state.suggested}` : `Prerelease of ${state.next.final}:`,
+      ...Object.entries(state.next).map(([level, version]) => `  ${level.padEnd(5)}  ${version}`),
     ].join('\n'),
   );
 

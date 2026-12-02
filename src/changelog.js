@@ -11,6 +11,29 @@ function parse(version) {
   return { numbers: core.split('.').map(Number), prerelease };
 }
 
+// Two prerelease suffixes, identifier by identifier, as Semantic Versioning orders them: numbers
+// by value, a number below a word, and the shorter one first when the rest is the same. That puts
+// "rc.2" below "rc.10", which a comparison of the text would not.
+function comparePrereleases(a, b) {
+  const left = a.split('.');
+  const right = b.split('.');
+
+  for (let index = 0; index < Math.max(left.length, right.length); index += 1) {
+    if (left[index] === undefined) return -1;
+    if (right[index] === undefined) return 1;
+    if (left[index] === right[index]) continue;
+
+    const leftIsNumber = /^\d+$/.test(left[index]);
+    const rightIsNumber = /^\d+$/.test(right[index]);
+
+    if (leftIsNumber && rightIsNumber) return Number(left[index]) - Number(right[index]);
+    if (leftIsNumber !== rightIsNumber) return leftIsNumber ? -1 : 1;
+    return left[index] < right[index] ? -1 : 1;
+  }
+
+  return 0;
+}
+
 // Negative when `a` is the lower version. A prerelease is lower than its release.
 export function compareVersions(a, b) {
   const left = parse(a);
@@ -23,7 +46,7 @@ export function compareVersions(a, b) {
   if (left.prerelease === right.prerelease) return 0;
   if (!left.prerelease) return 1;
   if (!right.prerelease) return -1;
-  return left.prerelease < right.prerelease ? -1 : 1;
+  return comparePrereleases(left.prerelease, right.prerelease);
 }
 
 // The local date, as a release is cut on its author's machine.
@@ -71,6 +94,17 @@ export async function writeChangelog(cwd, content) {
 
 export function hasSection(content, version) {
   return split(content).sections.some((section) => section.version === version);
+}
+
+// The versions that have a section, in the order the file lists them.
+export function sectionVersions(content) {
+  return split(content).sections.map((section) => section.version);
+}
+
+export function withoutSections(content, versions) {
+  const changelog = split(content);
+  changelog.sections = changelog.sections.filter((section) => !versions.includes(section.version));
+  return join(changelog);
 }
 
 // Puts the section where its version belongs, newest first, or over the section it already has.

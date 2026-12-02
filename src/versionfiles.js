@@ -5,6 +5,12 @@ export const SEMVER = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/;
 
 export const BUMPS = ['patch', 'minor', 'major'];
 
+// The levels that continue and end a prerelease train.
+export const TRAIN = ['pre', 'final'];
+
+// A prerelease id such as "rc" or "beta": one identifier, and not a number.
+const PRERELEASE_ID = /^(?!\d+$)[0-9A-Za-z-]+$/;
+
 // The index of the quote that closes the string opening at `start`.
 function stringEnd(text, start) {
   let index = start + 1;
@@ -124,11 +130,68 @@ export async function writeVersion(cwd, config, version) {
   }
 }
 
+// The version without its prerelease and build suffixes: "1.3.0" for "1.3.0-rc.2".
+function core(version) {
+  return version.split(/[-+]/)[0];
+}
+
+export function isPrerelease(version) {
+  return version.split('+')[0].includes('-');
+}
+
 // The next version at a bump level. A prerelease or build suffix is dropped.
 export function bump(version, level) {
-  const [major, minor, patch] = version.split(/[-+]/)[0].split('.').map(Number);
+  const [major, minor, patch] = core(version).split('.').map(Number);
 
   if (level === 'major') return `${major + 1}.0.0`;
   if (level === 'minor') return `${major}.${minor + 1}.0`;
   return `${major}.${minor}.${patch + 1}`;
+}
+
+// The prerelease after this one: "1.3.0-rc.1" gives "1.3.0-rc.2", and "1.3.0-rc" gives "1.3.0-rc.1".
+function nextPrerelease(version) {
+  const [withoutBuild] = version.split('+');
+  const identifiers = withoutBuild.slice(withoutBuild.indexOf('-') + 1).split('.');
+  const last = identifiers.at(-1);
+
+  if (/^\d+$/.test(last)) identifiers[identifiers.length - 1] = String(Number(last) + 1);
+  else identifiers.push('1');
+
+  return `${core(version)}-${identifiers.join('.')}`;
+}
+
+// The version a release level gives. Prereleases form a train:
+//   "minor" with the id "rc"   1.2.3       gives  1.3.0-rc.1   starts it
+//   "pre"                      1.3.0-rc.1  gives  1.3.0-rc.2   continues it
+//   "final"                    1.3.0-rc.2  gives  1.3.0        ends it
+// On a prerelease a bare bump level is refused: it would skip the version the train leads to.
+export function nextVersion(current, level, id) {
+  const prerelease = isPrerelease(current);
+
+  if (TRAIN.includes(level)) {
+    if (id !== undefined) throw new Error(`--pre goes with patch, minor or major, not with "${level}".`);
+
+    if (!prerelease) {
+      throw new Error(
+        `"${level}" continues a prerelease, and ${current} is not one. `
+          + 'Start one with "release <patch|minor|major> --pre <id>".',
+      );
+    }
+
+    return level === 'final' ? core(current) : nextPrerelease(current);
+  }
+
+  if (id !== undefined) {
+    if (!PRERELEASE_ID.test(id)) throw new Error(`"${id}" is not a prerelease id such as rc or beta.`);
+    return `${bump(current, level)}-${id}.1`;
+  }
+
+  if (prerelease) {
+    throw new Error(
+      `${current} is a prerelease. Release "final" for ${core(current)}, "pre" for ${nextPrerelease(current)}, `
+        + `or "${level} --pre <id>" to start another prerelease.`,
+    );
+  }
+
+  return bump(current, level);
 }

@@ -185,6 +185,31 @@ describe('status', () => {
     assert.equal((await json(repo('0.2.3', fragments))).suggested, 'minor');
   });
 
+  it('offers the next prerelease and the final version on a prerelease', async () => {
+    const cwd = repo('1.3.0-rc.1', { '.changelog/unreleased/a.md': '- feat!: break a thing\n' });
+    const ctx = context(cwd);
+
+    assert.equal(await status([], ctx), 0);
+    assert.equal(
+      ctx.out[0],
+      [
+        'Version: 1.3.0-rc.1',
+        'Pull requests: on, opened as drafts',
+        '',
+        'Unreleased (1 fragment):',
+        '- feat!: break a thing',
+        '',
+        'Prerelease of 1.3.0:',
+        '  pre    1.3.0-rc.2',
+        '  final  1.3.0',
+      ].join('\n'),
+    );
+
+    const state = await json(cwd);
+    assert.deepEqual(state.next, { pre: '1.3.0-rc.2', final: '1.3.0' });
+    assert.equal(state.suggested, null);
+  });
+
   it('reports how the repository ships', async () => {
     const cwd = repo('1.2.3', { '.shipitto.json': '{"pullRequests": false}\n' });
     const ctx = context(cwd);

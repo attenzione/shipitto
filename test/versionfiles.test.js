@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { loadConfig } from '../src/config.js';
-import { bump, currentVersion, writeVersion } from '../src/versionfiles.js';
+import { bump, currentVersion, nextVersion, writeVersion } from '../src/versionfiles.js';
 import { makeRepo, read } from './helpers.js';
 
 const GEMSPEC = `Gem::Specification.new do |spec|
@@ -39,6 +39,50 @@ describe('bump', () => {
 
   it('drops a prerelease suffix', () => {
     assert.equal(bump('1.2.3-rc.1', 'patch'), '1.2.4');
+  });
+});
+
+describe('nextVersion', () => {
+  it('bumps a released version as before', () => {
+    assert.equal(nextVersion('1.2.3', 'patch'), '1.2.4');
+    assert.equal(nextVersion('1.2.3', 'minor'), '1.3.0');
+    assert.equal(nextVersion('1.2.3', 'major'), '2.0.0');
+  });
+
+  it('starts a prerelease train from a bump level and an id', () => {
+    assert.equal(nextVersion('1.2.3', 'patch', 'rc'), '1.2.4-rc.1');
+    assert.equal(nextVersion('1.2.3', 'minor', 'rc'), '1.3.0-rc.1');
+    assert.equal(nextVersion('1.2.3', 'major', 'beta'), '2.0.0-beta.1');
+    assert.equal(nextVersion('1.3.0-rc.2', 'major', 'rc'), '2.0.0-rc.1');
+  });
+
+  it('continues a train with "pre" and ends it with "final"', () => {
+    assert.equal(nextVersion('1.3.0-rc.1', 'pre'), '1.3.0-rc.2');
+    assert.equal(nextVersion('1.3.0-rc.9', 'pre'), '1.3.0-rc.10');
+    assert.equal(nextVersion('1.3.0-rc', 'pre'), '1.3.0-rc.1');
+    assert.equal(nextVersion('1.3.0-rc.1+build.5', 'pre'), '1.3.0-rc.2');
+    assert.equal(nextVersion('1.3.0-rc.2', 'final'), '1.3.0');
+    assert.equal(nextVersion('1.3.0-rc.2+build.5', 'final'), '1.3.0');
+  });
+
+  it('refuses a level that does not fit the version', () => {
+    assert.throws(() => nextVersion('1.2.3', 'pre'), /"pre" continues a prerelease, and 1\.2\.3 is not one/);
+    assert.throws(() => nextVersion('1.2.3', 'final'), /"final" continues a prerelease/);
+    assert.throws(
+      () => nextVersion('1.3.0-rc.1', 'minor'),
+      /is a prerelease\. Release "final" for 1\.3\.0, "pre" for 1\.3\.0-rc\.2/,
+    );
+    assert.throws(
+      () => nextVersion('1.3.0-rc.1', 'pre', 'beta'),
+      /--pre goes with patch, minor or major, not with "pre"/,
+    );
+    assert.throws(() => nextVersion('1.3.0-rc.1', 'final', 'rc'), /not with "final"/);
+  });
+
+  it('refuses an id that is not one word', () => {
+    for (const id of ['', '1', 'rc.1', 'rc 1', 'rc+1']) {
+      assert.throws(() => nextVersion('1.2.3', 'minor', id), /is not a prerelease id/, id);
+    }
   });
 });
 
