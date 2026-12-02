@@ -3,8 +3,8 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { loadConfig } from './config.js';
-import { UNRELEASED_DIR, topLevelBullets, unreleasedFragments } from './fragments.js';
-import { BUMPS, bump, currentVersion } from './versionfiles.js';
+import { topLevelBullets, UNRELEASED_DIR, unreleasedFragments } from './fragments.js';
+import { bump, BUMPS, currentVersion } from './versionfiles.js';
 
 const BREAKING = /^- \w+(\([^)]+\))?!:/;
 const FEATURE = /^- feat(\([^)]+\))?!?:/;

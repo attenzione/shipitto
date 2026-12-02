@@ -23,11 +23,11 @@ Never assume its name.
 
 ## Choose where the commit goes
 
-| The checked-out branch | Pull requests | What to do |
-| --- | --- | --- |
-| Any branch but the default one | on or off | Commit here. |
-| The default branch | off (`"pullRequests": false`) | Commit here. |
-| The default branch | on | Ask: commit here, or move the work to a new `<type>/kebab-name` branch first. |
+| The checked-out branch         | Pull requests                 | What to do                                                                    |
+| ------------------------------ | ----------------------------- | ----------------------------------------------------------------------------- |
+| Any branch but the default one | on or off                     | Commit here.                                                                  |
+| The default branch             | off (`"pullRequests": false`) | Commit here.                                                                  |
+| The default branch             | on                            | Ask: commit here, or move the work to a new `<type>/kebab-name` branch first. |
 
 A new branch takes the uncommitted changes with it: `git checkout -b <type>/kebab-name`.
 

@@ -22,12 +22,12 @@ gh pr list --state merged --limit 20 --json number,url,headRefName,mergeCommit -
 
 Take the first row that fits:
 
-| Situation | Run |
-| --- | --- |
-| `status` reports pull requests as off | [Release without pull requests](#release-without-pull-requests) |
-| A pull request from a `release/` branch is open | Report its URL and stop. Merging it is the user's step. |
-| The newest merged `release/<version>` pull request names the version `status` prints, and the tag `v<version>` does not exist | [Finish](#finish-tag-and-publish) |
-| Anything else | [Start](#start-open-the-release-pull-request) |
+| Situation                                                                                                                     | Run                                                             |
+| ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `status` reports pull requests as off                                                                                         | [Release without pull requests](#release-without-pull-requests) |
+| A pull request from a `release/` branch is open                                                                               | Report its URL and stop. Merging it is the user's step.         |
+| The newest merged `release/<version>` pull request names the version `status` prints, and the tag `v<version>` does not exist | [Finish](#finish-tag-and-publish)                               |
+| Anything else                                                                                                                 | [Start](#start-open-the-release-pull-request)                   |
 
 Check for the tag on both sides: `git tag --list "v<version>"` and
 `git ls-remote --tags origin "v<version>"`.

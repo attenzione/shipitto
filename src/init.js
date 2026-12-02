@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import { CHANGELOG_FILE } from './changelog.js';
 import { CONFIG_FILE } from './config.js';
-import { RELEASES_DIR, UNRELEASED_DIR, git } from './fragments.js';
+import { git, RELEASES_DIR, UNRELEASED_DIR } from './fragments.js';
 
 const TEMPLATES = fileURLToPath(new URL('../templates/', import.meta.url));
 

@@ -28,7 +28,10 @@ describe('init', () => {
       FILES.map((file) => `created  ${file}`),
     );
     assert.match(read(cwd, 'CHANGELOG.md'), /^# Changelog\n[\s\S]*\n## \[Unreleased\]\n/);
-    assert.deepEqual(await loadConfig(cwd), { pullRequests: { draft: true }, versionFiles: [{ path: 'package.json' }] });
+    assert.deepEqual(await loadConfig(cwd), {
+      pullRequests: { draft: true },
+      versionFiles: [{ path: 'package.json' }],
+    });
   });
 
   it('leaves every file that exists as it is', async () => {
@@ -77,7 +80,10 @@ describe('init', () => {
 
     assert.equal(await release(['minor', '--date', '2026-01-01'], ctx), 0);
     assert.equal(ctx.out[0], '0.1.0');
-    assert.match(read(cwd, 'CHANGELOG.md'), /\n## \[Unreleased\]\n[\s\S]*\n## \[0\.1\.0\] - 2026-01-01\n\n- feat: the first release\n$/);
+    assert.match(
+      read(cwd, 'CHANGELOG.md'),
+      /\n## \[Unreleased\]\n[\s\S]*\n## \[0\.1\.0\] - 2026-01-01\n\n- feat: the first release\n$/,
+    );
     assert.equal(exists(cwd, '.changelog/releases/0.1.0/feat-first.md'), true);
     assert.equal(exists(cwd, '.changelog/releases/.gitkeep'), true);
   });

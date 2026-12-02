@@ -1,6 +1,6 @@
 ---
 name: dependency-fragment
-description: 'Write the changelog fragment for a dependency update, in the format the Dependabot workflow writes: a counted headline with one sorted sub-bullet per package, or one line when exactly one package changed. Use when: a change only bumps dependencies in a manifest or a lockfile, of any package manager. Enforces the entry format (name (old → new)), byte-order sorting, and the single-package shape. Trigger words: dependency fragment, dependency update fragment, dependency bump, update dependencies, single package bump, changelog dependencies.'
+description: "Write the changelog fragment for a dependency update, in the format the Dependabot workflow writes: a counted headline with one sorted sub-bullet per package, or one line when exactly one package changed. Use when: a change only bumps dependencies in a manifest or a lockfile, of any package manager. Enforces the entry format (name (old → new)), byte-order sorting, and the single-package shape. Trigger words: dependency fragment, dependency update fragment, dependency bump, update dependencies, single package bump, changelog dependencies."
 ---
 
 # Dependency update fragment

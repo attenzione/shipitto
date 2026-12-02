@@ -2,7 +2,7 @@ import { appendFileSync, existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { UNRELEASED_DIR, compareBytes, fragmentPath } from './fragments.js';
+import { compareBytes, fragmentPath, UNRELEASED_DIR } from './fragments.js';
 
 // An optional conventional-commit prefix is ignored, and "bump" may be lowercased by it.
 const GROUP_TITLE_WITH_COUNT = /(^|:\s)[Bb]ump\sthe\s(.+)\sgroup\swith\s(\d+)\supdate/;

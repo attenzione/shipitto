@@ -7,7 +7,8 @@ import section from '../src/section.js';
 import status from '../src/status.js';
 import { CHANGELOG, commit, context, makeRepo, read, run, write } from './helpers.js';
 
-const RELEASED = `${CHANGELOG}\n## [1.1.0] - 2026-02-02\n\n- feat: add \`two\`\n- fix: three\n\n## [1.0.0] - 2026-01-01\n\n- feat: one\n`;
+const RELEASED =
+  `${CHANGELOG}\n## [1.1.0] - 2026-02-02\n\n- feat: add \`two\`\n- fix: three\n\n## [1.0.0] - 2026-01-01\n\n- feat: one\n`;
 
 describe('fragment', () => {
   it('prints the path for the current branch', async () => {
@@ -64,7 +65,13 @@ describe('section', () => {
     const ctx = context(cwd);
 
     assert.equal(
-      await section(['0.9.0', '--date', '2025-12-01', '.changelog/releases/0.9.0/b.md', '.changelog/releases/0.9.0/a.md'], ctx),
+      await section([
+        '0.9.0',
+        '--date',
+        '2025-12-01',
+        '.changelog/releases/0.9.0/b.md',
+        '.changelog/releases/0.9.0/a.md',
+      ], ctx),
       0,
     );
     assert.equal(read(cwd, 'CHANGELOG.md'), `${RELEASED}\n## [0.9.0] - 2025-12-01\n\n- feat: newer\n- fix: older\n`);
@@ -72,12 +79,19 @@ describe('section', () => {
 
   it('takes the fragments filed under the version when none is given, and writes over the section', async () => {
     const cwd = makeRepo(
-      { '.changelog/releases/1.0.0/b.md': '- feat: b\n', '.changelog/releases/1.0.0/a.md': '- feat: a\n', 'CHANGELOG.md': RELEASED },
+      {
+        '.changelog/releases/1.0.0/b.md': '- feat: b\n',
+        '.changelog/releases/1.0.0/a.md': '- feat: a\n',
+        'CHANGELOG.md': RELEASED,
+      },
       { git: false },
     );
 
     assert.equal(await section(['1.0.0', '--date', '2026-01-02'], context(cwd)), 0);
-    assert.equal(read(cwd, 'CHANGELOG.md'), RELEASED.replace('2026-01-01\n\n- feat: one', '2026-01-02\n\n- feat: a\n- feat: b'));
+    assert.equal(
+      read(cwd, 'CHANGELOG.md'),
+      RELEASED.replace('2026-01-01\n\n- feat: one', '2026-01-02\n\n- feat: a\n- feat: b'),
+    );
   });
 
   it('fails without a date, a version or entries', async () => {

@@ -88,7 +88,10 @@ describe('currentVersion', () => {
     const unversioned = await repo({ 'package.json': '{"name": "example"}\n' });
     await assert.rejects(currentVersion(unversioned.cwd, unversioned.config), /package\.json: no version found/);
 
-    const unmatched = await repo({ Dockerfile: 'FROM scratch\n' }, { versionFiles: [{ path: 'Dockerfile', pattern: 'v="(.+)"' }] });
+    const unmatched = await repo(
+      { Dockerfile: 'FROM scratch\n' },
+      { versionFiles: [{ path: 'Dockerfile', pattern: 'v="(.+)"' }] },
+    );
     await assert.rejects(currentVersion(unmatched.cwd, unmatched.config), /Dockerfile: no version found/);
 
     const odd = await repo({ 'package.json': '{"version": "one"}\n' });
@@ -103,9 +106,16 @@ describe('currentVersion', () => {
 
 describe('writeVersion', () => {
   it('replaces the version and nothing else', async () => {
-    const pkg = '{\n\t"name": "example",\n\t"version":   "1.2.3",\n\t"dependencies": {"other": {"version": "9.9.9"}}\n}';
+    const pkg =
+      '{\n\t"name": "example",\n\t"version":   "1.2.3",\n\t"dependencies": {"other": {"version": "9.9.9"}}\n}';
     const { config, cwd } = await repo(
-      { 'Cargo.toml': CARGO, Dockerfile: DOCKERFILE, VERSION: '1.2.3\n', 'example.gemspec': GEMSPEC, 'package.json': pkg },
+      {
+        'Cargo.toml': CARGO,
+        Dockerfile: DOCKERFILE,
+        VERSION: '1.2.3\n',
+        'example.gemspec': GEMSPEC,
+        'package.json': pkg,
+      },
       {
         versionFiles: [
           'package.json',
@@ -128,7 +138,10 @@ describe('writeVersion', () => {
   });
 
   it('writes no file when one of them cannot be bumped', async () => {
-    const { config, cwd } = await repo({ 'package.json': '{"version": "1.2.3"}\n' }, { versionFiles: ['package.json', 'VERSION'] });
+    const { config, cwd } = await repo(
+      { 'package.json': '{"version": "1.2.3"}\n' },
+      { versionFiles: ['package.json', 'VERSION'] },
+    );
 
     await assert.rejects(writeVersion(cwd, config, '2.0.0'), /VERSION: the version file does not exist/);
     assert.equal(read(cwd, 'package.json'), '{"version": "1.2.3"}\n');

@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { TYPES, UNRELEASED_DIR, compareBytes, git, isFragment, unreleasedFragments } from './fragments.js';
+import { compareBytes, git, isFragment, TYPES, UNRELEASED_DIR, unreleasedFragments } from './fragments.js';
 
 const TOP_LEVEL_BULLET = /^- (.*)/;
 
@@ -47,9 +47,8 @@ export function fragmentProblems(content) {
       if (!TYPE_PREFIX.test(bullet[1])) {
         problems.push({
           line: number,
-          message:
-            `Entry does not start with a type. Expected one of ${TYPES.join(', ')}, ` +
-            `then ": " and a description. Got: "${bullet[1].slice(0, 60)}"`,
+          message: `Entry does not start with a type. Expected one of ${TYPES.join(', ')}, `
+            + `then ": " and a description. Got: "${bullet[1].slice(0, 60)}"`,
         });
       }
       return;
@@ -102,9 +101,8 @@ export default async function validate(args, { cwd, env, stdout, stderr }) {
 
     if (changed.length === 0) {
       report(null, {
-        message:
-          `No changelog fragment in ${UNRELEASED_DIR}/. Add one named after the branch, ` +
-          'with at least one "- type: description" entry.',
+        message: `No changelog fragment in ${UNRELEASED_DIR}/. Add one named after the branch, `
+          + 'with at least one "- type: description" entry.',
       });
     }
 

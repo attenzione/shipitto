@@ -18,7 +18,10 @@ async function fragment(title, packages) {
 
 describe('dependabot', () => {
   it('lists several packages in byte order under a count', async () => {
-    const content = await fragment('Bump the all group with 3 updates', 'zeta (1.0.0 → 1.1.0), @scope/alpha (2.0.0), Beta (1.0.0 → 2.0.0)');
+    const content = await fragment(
+      'Bump the all group with 3 updates',
+      'zeta (1.0.0 → 1.1.0), @scope/alpha (2.0.0), Beta (1.0.0 → 2.0.0)',
+    );
 
     assert.equal(
       content,
@@ -28,11 +31,17 @@ describe('dependabot', () => {
   });
 
   it('names a single package on one line', async () => {
-    assert.equal(await fragment('Bump alpha from 1.0.0 to 1.1.0', 'alpha (1.0.0 → 1.1.0)'), '- chore: update alpha (1.0.0 → 1.1.0)\n');
+    assert.equal(
+      await fragment('Bump alpha from 1.0.0 to 1.1.0', 'alpha (1.0.0 → 1.1.0)'),
+      '- chore: update alpha (1.0.0 → 1.1.0)\n',
+    );
   });
 
   it('falls back to the title when there is no metadata', async () => {
-    assert.equal(await fragment('chore(deps): bump alpha from 1.0.0 to 1.1.0 in /app'), '- chore: update alpha (1.0.0 → 1.1.0)\n');
+    assert.equal(
+      await fragment('chore(deps): bump alpha from 1.0.0 to 1.1.0 in /app'),
+      '- chore: update alpha (1.0.0 → 1.1.0)\n',
+    );
     assert.equal(await fragment('Bump the all group with 4 updates'), '- chore: update dependencies (4)\n');
     assert.equal(await fragment('Update things'), '- chore: update dependencies\n');
   });

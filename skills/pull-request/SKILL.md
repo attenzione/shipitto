@@ -49,12 +49,12 @@ branch is left ahead of `origin`.
 On any other branch, ask the user. A feature branch may collect stacked pull requests, and only
 the author knows. Offer the choices that apply:
 
-| Choice | Offer it when | Base | Branch |
-| --- | --- | --- | --- |
-| Stack on `<current>` | always | `<current>` | a new `<type>/kebab-name` branch from `HEAD` |
-| This branch into `<default>` | `<current>` has no open pull request | `<default>` | `<current>` |
-| Add to pull request #N | `<current>` has an open pull request | unchanged | `<current>` |
-| New branch from `<default>` | there are uncommitted changes | `<default>` | a new branch from `origin/<default>`, carrying the uncommitted changes |
+| Choice                       | Offer it when                        | Base        | Branch                                                                 |
+| ---------------------------- | ------------------------------------ | ----------- | ---------------------------------------------------------------------- |
+| Stack on `<current>`         | always                               | `<current>` | a new `<type>/kebab-name` branch from `HEAD`                           |
+| This branch into `<default>` | `<current>` has no open pull request | `<default>` | `<current>`                                                            |
+| Add to pull request #N       | `<current>` has an open pull request | unchanged   | `<current>`                                                            |
+| New branch from `<default>`  | there are uncommitted changes        | `<default>` | a new branch from `origin/<default>`, carrying the uncommitted changes |
 
 Find an open pull request of the current branch with
 `gh pr list --head <current> --state open --json number,url,baseRefName`.
@@ -142,13 +142,13 @@ Pass every label that applies as one comma-separated `--label` value. Judge by w
 does, not by the title's type alone: a `test:` pull request that repairs a failing suite is a
 bug fix, and it is about CI.
 
-| Label | When |
-| --- | --- |
-| `enhancement` | the change adds or extends a feature; the title's type is `feat` |
-| `bug` | the change repairs something that was broken, whatever the title's type: wrong behaviour, a failing test, a workflow that fails |
-| `documentation` | the title's type is `docs`, or the diff changes documentation only |
-| `ci` | the title's type is `ci`, the diff changes `.github/`, or the change exists to make CI pass |
-| `dependencies` | the diff bumps dependencies |
+| Label           | When                                                                                                                            |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `enhancement`   | the change adds or extends a feature; the title's type is `feat`                                                                |
+| `bug`           | the change repairs something that was broken, whatever the title's type: wrong behaviour, a failing test, a workflow that fails |
+| `documentation` | the title's type is `docs`, or the diff changes documentation only                                                              |
+| `ci`            | the title's type is `ci`, the diff changes `.github/`, or the change exists to make CI pass                                     |
+| `dependencies`  | the diff bumps dependencies                                                                                                     |
 
 Several labels often apply at once. When a label from this table applies and the repository
 lacks it (`gh label list --json name -q '.[].name'`), create it with `gh label create <name>` and

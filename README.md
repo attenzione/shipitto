@@ -22,15 +22,15 @@ through `npx`, without installing the repository's dependencies. shipitto needs 
 
 `init` scaffolds the repository and leaves every file that exists as it is:
 
-| File | Purpose |
-| --- | --- |
+| File                                             | Purpose                                                                  |
+| ------------------------------------------------ | ------------------------------------------------------------------------ |
 | `.changelog/unreleased/`, `.changelog/releases/` | The fragments waiting for a release, and those of each released version. |
-| `CHANGELOG.md` | The changelog's header and its `[Unreleased]` section. |
-| `.shipitto.json` | The [configuration](#configuration). |
-| `.github/workflows/changelog.yml` | Calls the [fragment check](#workflows). |
-| `.github/workflows/dependabot-fragment.yml` | Calls the [Dependabot workflow](#workflows). |
-| `.github/workflows/publish.yml` | The [publish template](#publish-template), every line commented out. |
-| `.github/release.yml` | How GitHub groups pull requests in a release's description. |
+| `CHANGELOG.md`                                   | The changelog's header and its `[Unreleased]` section.                   |
+| `.shipitto.json`                                 | The [configuration](#configuration).                                     |
+| `.github/workflows/changelog.yml`                | Calls the [fragment check](#workflows).                                  |
+| `.github/workflows/dependabot-fragment.yml`      | Calls the [Dependabot workflow](#workflows).                             |
+| `.github/workflows/publish.yml`                  | The [publish template](#publish-template), every line commented out.     |
+| `.github/release.yml`                            | How GitHub groups pull requests in a release's description.              |
 
 ### Install the skills
 
@@ -112,7 +112,10 @@ is `v` and the version: `v1.1.2`.
     "VERSION",
     { "path": "Cargo.toml", "pattern": "^version = \"(.+)\"" },
     { "path": "example.gemspec", "pattern": "\\.version\\s*=\\s*\"(.+)\"" },
-    { "path": "Dockerfile", "pattern": "org\\.opencontainers\\.image\\.version=\"(.+)\"" }
+    {
+      "path": "Dockerfile",
+      "pattern": "org\\.opencontainers\\.image\\.version=\"(.+)\""
+    }
   ],
   "pullRequests": { "draft": false }
 }
@@ -135,26 +138,26 @@ The files a release writes the new version to. The default is `package.json` alo
 
 ### `pullRequests`
 
-| Value | Meaning |
-| --- | --- |
-| absent, `true` or `{ "draft": true }` | Work ships through pull requests, opened as drafts. |
-| `{ "draft": false }` | Work ships through pull requests, opened ready for review. |
-| `false` | No pull requests: commits go straight to the default branch, and a release is committed, tagged and published in one run. |
+| Value                                 | Meaning                                                                                                                   |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| absent, `true` or `{ "draft": true }` | Work ships through pull requests, opened as drafts.                                                                       |
+| `{ "draft": false }`                  | Work ships through pull requests, opened ready for review.                                                                |
+| `false`                               | No pull requests: commits go straight to the default branch, and a release is committed, tagged and published in one run. |
 
 ## CLI
 
 Run a command as `pnpm exec shipitto <command>`.
 
-| Command | Does |
-| --- | --- |
-| `shipitto init` | Scaffolds the repository, as [Install](#install) lists. Never overwrites a file. |
-| `shipitto fragment [--branch <name>]` | Prints where the fragment of the current branch, or the named one, belongs. |
-| `shipitto validate [<file>...] [--base <ref>]` | Checks the given fragments, or every unreleased one. With `--base`, checks the fragments the branch adds since it left `<ref>`, and fails when it adds none. Exits 1 on any problem. Under GitHub Actions the problems are annotations. |
-| `shipitto status [--json]` | Prints the version, the unreleased entries in release order, the version each bump gives and a suggested bump. |
-| `shipitto release <patch\|minor\|major\|x.y.z> [--date <YYYY-MM-DD>]` | Writes the new version to the version files, adds its section to `CHANGELOG.md`, moves the fragments to `.changelog/releases/<version>/`, and prints the version and the entries. Writes nothing when a fragment is malformed. |
-| `shipitto notes <version> [--plain]` | Prints the entries of a released version. `--plain` drops code spans, for a tag message. |
-| `shipitto section <version> --date <YYYY-MM-DD> [<fragment>...]` | Writes, or writes over, a released version's section from the fragments given, in that order. Without fragments it takes those in `.changelog/releases/<version>/`. The setup skill rebuilds a changelog from history with it. |
-| `shipitto dependabot <branch> <title> [packages]` | Writes the fragment for a Dependabot pull request. |
+| Command                                                               | Does                                                                                                                                                                                                                                    |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shipitto init`                                                       | Scaffolds the repository, as [Install](#install) lists. Never overwrites a file.                                                                                                                                                        |
+| `shipitto fragment [--branch <name>]`                                 | Prints where the fragment of the current branch, or the named one, belongs.                                                                                                                                                             |
+| `shipitto validate [<file>...] [--base <ref>]`                        | Checks the given fragments, or every unreleased one. With `--base`, checks the fragments the branch adds since it left `<ref>`, and fails when it adds none. Exits 1 on any problem. Under GitHub Actions the problems are annotations. |
+| `shipitto status [--json]`                                            | Prints the version, the unreleased entries in release order, the version each bump gives and a suggested bump.                                                                                                                          |
+| `shipitto release <patch\|minor\|major\|x.y.z> [--date <YYYY-MM-DD>]` | Writes the new version to the version files, adds its section to `CHANGELOG.md`, moves the fragments to `.changelog/releases/<version>/`, and prints the version and the entries. Writes nothing when a fragment is malformed.          |
+| `shipitto notes <version> [--plain]`                                  | Prints the entries of a released version. `--plain` drops code spans, for a tag message.                                                                                                                                                |
+| `shipitto section <version> --date <YYYY-MM-DD> [<fragment>...]`      | Writes, or writes over, a released version's section from the fragments given, in that order. Without fragments it takes those in `.changelog/releases/<version>/`. The setup skill rebuilds a changelog from history with it.          |
+| `shipitto dependabot <branch> <title> [packages]`                     | Writes the fragment for a Dependabot pull request.                                                                                                                                                                                      |
 
 `status` suggests a major bump for an entry marked breaking (a minor one while the version is
 below 1.0.0), a minor bump for a `feat` entry, and a patch otherwise. `release` takes the
@@ -165,16 +168,16 @@ the section with the local date.
 
 The skills follow the [agent skills](https://agentskills.io) format and call the CLI.
 
-| Skill | Does |
-| --- | --- |
-| `commit` | Commits the changes with a one-line `<type>: <outcome>` message and no co-author trailer. |
-| `push` | Pushes the current branch, without ever forcing. |
-| `pull-request` | Opens a pull request end to end: base, branch, fragment, checks, commit, push, title and body. On any branch but the default one it asks whether to stack the pull request on that branch. |
-| `git-audit` | Reports a read-only checklist before a commit or a pull request: branch name, fragment, commit messages, secrets, the repository's checks. |
-| `changelog-fragment` | Writes a fragment, one headline per idea. |
-| `dependency-fragment` | Writes the fragment for a dependency bump. |
-| `release-it` | Asks for the bump, writes the release and opens the release pull request. Run again after the merge, it tags `v<version>` and publishes the GitHub Release, whose description GitHub generates from the merged pull requests. |
-| `shipitto-setup` | Sets a repository up, and can rebuild its changelog and fragments from git history. |
+| Skill                 | Does                                                                                                                                                                                                                          |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `commit`              | Commits the changes with a one-line `<type>: <outcome>` message and no co-author trailer.                                                                                                                                     |
+| `push`                | Pushes the current branch, without ever forcing.                                                                                                                                                                              |
+| `pull-request`        | Opens a pull request end to end: base, branch, fragment, checks, commit, push, title and body. On any branch but the default one it asks whether to stack the pull request on that branch.                                    |
+| `git-audit`           | Reports a read-only checklist before a commit or a pull request: branch name, fragment, commit messages, secrets, the repository's checks.                                                                                    |
+| `changelog-fragment`  | Writes a fragment, one headline per idea.                                                                                                                                                                                     |
+| `dependency-fragment` | Writes the fragment for a dependency bump.                                                                                                                                                                                    |
+| `release-it`          | Asks for the bump, writes the release and opens the release pull request. Run again after the merge, it tags `v<version>` and publishes the GitHub Release, whose description GitHub generates from the merged pull requests. |
+| `shipitto-setup`      | Sets a repository up, and can rebuild its changelog and fragments from git history.                                                                                                                                           |
 
 The skills read two things from the repository's `AGENTS.md` or `CLAUDE.md`: the checks to run
 before a pull request, and the release steps beyond the version files and `CHANGELOG.md`.
@@ -212,12 +215,12 @@ jobs:
 
 Both take these inputs:
 
-| Input | Default | Does |
-| --- | --- | --- |
-| `name` | `Fragment check` / `Create changelog fragment` | Names the job, which the check lists after your workflow and job names. |
-| `node-version-file` | `package.json` | Where the Node to run on is declared. |
-| `node-version` | none | A Node version that overrides `node-version-file`, for a repository that declares none. |
-| `skip-branch-prefix` | `release/` | `changelog.yml` only: head branches with this prefix need no fragment. |
+| Input                | Default                                        | Does                                                                                    |
+| -------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `name`               | `Fragment check` / `Create changelog fragment` | Names the job, which the check lists after your workflow and job names.                 |
+| `node-version-file`  | `package.json`                                 | Where the Node to run on is declared.                                                   |
+| `node-version`       | none                                           | A Node version that overrides `node-version-file`, for a repository that declares none. |
+| `skip-branch-prefix` | `release/`                                     | `changelog.yml` only: head branches with this prefix need no fragment.                  |
 
 ## Publish template
 
@@ -228,12 +231,12 @@ GitHub starts the workflow; a release created by another workflow's default toke
 
 The template holds four example jobs:
 
-| Job | Does |
-| --- | --- |
-| `npm` | Publishes the package to npm. |
-| `docker` | Builds a Docker image and pushes it tagged `1.2.3`, `1.2` and `latest`. |
-| `assets` | Builds something and attaches it to the release. |
-| `major-tag` | Moves the major tag (`v1`) to the release. |
+| Job         | Does                                                                    |
+| ----------- | ----------------------------------------------------------------------- |
+| `npm`       | Publishes the package to npm.                                           |
+| `docker`    | Builds a Docker image and pushes it tagged `1.2.3`, `1.2` and `latest`. |
+| `assets`    | Builds something and attaches it to the release.                        |
+| `major-tag` | Moves the major tag (`v1`) to the release.                              |
 
 Each job first checks that the release's tag is `v` and the version in `package.json`.
 
