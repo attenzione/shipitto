@@ -57,6 +57,17 @@ describe('init', () => {
     );
   });
 
+  it('refuses an argument and writes nothing', async () => {
+    for (const args of [['--force'], ['docs']]) {
+      const cwd = makeRepo({}, { git: false });
+      const ctx = context(cwd);
+
+      await assert.rejects(init(args, ctx));
+      assert.deepEqual(ctx.out, []);
+      assert.equal(exists(cwd, 'CHANGELOG.md'), false);
+    }
+  });
+
   it('names the default branch in the Dependabot workflow', async () => {
     const cwd = makeRepo();
     run(cwd, ['checkout', '--quiet', '-b', 'trunk']);

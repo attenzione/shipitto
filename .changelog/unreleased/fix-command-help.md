@@ -1,0 +1,2 @@
+- fix: `shipitto <command> --help` prints the usage and runs nothing, where `shipitto init --help` scaffolded the repository
+  - `shipitto init` refuses an argument it does not know, as every other command does

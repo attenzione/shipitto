@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 
 import { CHANGELOG_FILE } from './changelog.js';
 import { CONFIG_FILE } from './config.js';
@@ -73,7 +74,10 @@ function yamlScalar(name) {
 
 // Scaffolds a repository for shipitto. A file that exists is left as it is. The default branch is
 // looked up only for a template that names it, so a rerun asks no remote.
-export default async function init(_args, { cwd, stdout }) {
+export default async function init(args, { cwd, stdout }) {
+  // It takes no argument: one it does not know stops the run before anything is written.
+  parseArgs({ args, options: {} });
+
   let branch;
 
   for (const [file, template] of FILES) {

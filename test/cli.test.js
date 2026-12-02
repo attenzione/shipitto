@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -36,6 +36,17 @@ describe('shipitto', () => {
     const result = cli(['--help']);
     assert.equal(result.status, 0);
     assert.match(result.stderr, /^Usage: shipitto <command>/);
+  });
+
+  it('prints the usage for a command given --help, and does not run it', () => {
+    for (const args of [['init', '--help'], ['init', '-h'], ['status', '--help']]) {
+      const cwd = makeRepo({}, { git: false });
+      const result = cli(args, cwd);
+
+      assert.equal(result.status, 0);
+      assert.match(result.stderr, /^Usage: shipitto <command>/);
+      assert.deepEqual(readdirSync(cwd), []);
+    }
   });
 
   it('runs a command in the working directory and passes its exit code on', () => {
