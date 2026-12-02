@@ -244,7 +244,8 @@ after the merge, tags the version and publishes the GitHub Release. The release 
 `.github/workflows/publish.yml`, which publishes the package to npm and moves the `v1` tag that
 the reusable workflows are called by.
 
-Run the tests with `node --test`.
+Run the tests with `node --test`; they need no install. `pnpm install` fetches dprint, the one
+development tool, and `pnpm format` formats the repository with it.
 
 ## License
 

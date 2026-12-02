@@ -1,0 +1,22 @@
+{
+  // dprint's standard settings, with single quotes preferred in JavaScript.
+  "typescript": {
+    "quoteStyle": "preferSingle"
+  },
+  "json": {},
+  "markdown": {},
+  "yaml": {},
+  "excludes": [
+    "**/node_modules",
+    "pnpm-lock.yaml",
+    // A link to skills/, which is formatted under its own name.
+    ".claude"
+  ],
+  // Unversioned: each plugin resolves from node_modules, where package.json pins it.
+  "plugins": [
+    "npm:@dprint/typescript",
+    "npm:@dprint/json",
+    "npm:@dprint/markdown",
+    "npm:dprint-plugin-yaml"
+  ]
+}

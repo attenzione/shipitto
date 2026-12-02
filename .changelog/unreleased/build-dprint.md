@@ -1,0 +1,4 @@
+- build: format the repository with dprint, single quotes preferred
+  - `pnpm format` formats, `pnpm format:check` checks, and CI runs the check on every pull request
+  - Dependabot updates dprint and its plugins weekly
+  - the default branch's placeholder in the Dependabot workflow template is now `__defaultBranch__`, which a YAML formatter leaves alone

@@ -9,6 +9,10 @@ import { RELEASES_DIR, UNRELEASED_DIR, git } from './fragments.js';
 
 const TEMPLATES = fileURLToPath(new URL('../templates/', import.meta.url));
 
+// What `init` replaces with the default branch's name. A template stays valid YAML with it, so a
+// formatter leaves it alone.
+const PLACEHOLDER = '__defaultBranch__';
+
 // What a repository needs, as [path in the repository, template]. An empty file has no template.
 const FILES = [
   [`${UNRELEASED_DIR}/.gitkeep`, null],
@@ -52,7 +56,7 @@ export default async function init(_args, { cwd, stdout }) {
     const content = template ? await readFile(path.join(TEMPLATES, template), 'utf8') : '';
 
     await mkdir(path.dirname(target), { recursive: true });
-    await writeFile(target, content.replaceAll('{{defaultBranch}}', branch));
+    await writeFile(target, content.replaceAll(PLACEHOLDER, branch));
     stdout(`created  ${file}`);
   }
 

@@ -1,0 +1,5 @@
+# pnpm refuses to run a dependency's install scripts until the repo says so.
+# dprint's postinstall only links its platform binary into place, and its
+# launcher does the same on first run.
+allowBuilds:
+  dprint: false
