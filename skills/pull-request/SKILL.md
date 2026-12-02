@@ -59,6 +59,11 @@ the author knows. Offer the choices that apply:
 Find an open pull request of the current branch with
 `gh pr list --head <current> --state open --json number,url,baseRefName`.
 
+A branch whose pull request is already merged, with no commit after it, is finished, and there
+is nothing to stack on. `gh pr list --head <current> --state merged --json headRefOid` then names
+the commit `git rev-parse HEAD` prints. Do not ask: start a new branch from `origin/<default>`,
+carrying the uncommitted changes, and say so.
+
 - A stack needs its parent on GitHub. Push `<current>` first when `origin` does not have it, and
   say so.
 - "Add to pull request #N" skips steps 6 and 7. After the push, check that the title, the body
@@ -107,7 +112,8 @@ gh pr create --draft --base <base> --assignee @me --label "<labels>" --title "<t
 
 - Drop `--draft` when `.shipitto.json` holds `"pullRequests": { "draft": false }`. A draft is
   marked ready by its author with `gh pr ready`.
-- Drop `--label` when no label applies.
+- Choose the labels by the [Labels](#labels) section. Drop `--label` only when none of them
+  applies, which is rare.
 
 Return the pull request's URL.
 
@@ -132,17 +138,21 @@ branch, never by rebasing.
 
 ## Labels
 
-Pass every label that applies as one comma-separated `--label` value, and only labels the
-repository has (`gh label list --json name -q '.[].name'`):
+Pass every label that applies as one comma-separated `--label` value. Judge by what the change
+does, not by the title's type alone: a `test:` pull request that repairs a failing suite is a
+bug fix, and it is about CI.
 
 | Label | When |
 | --- | --- |
-| `enhancement` | the title's type is `feat` |
-| `bug` | the title's type is `fix` |
+| `enhancement` | the change adds or extends a feature; the title's type is `feat` |
+| `bug` | the change repairs something that was broken, whatever the title's type: wrong behaviour, a failing test, a workflow that fails |
 | `documentation` | the title's type is `docs`, or the diff changes documentation only |
+| `ci` | the title's type is `ci`, the diff changes `.github/`, or the change exists to make CI pass |
 | `dependencies` | the diff bumps dependencies |
 
-A repository's `AGENTS.md` may name more labels; follow it. Never add `no-changelog` or
+Several labels often apply at once. When a label from this table applies and the repository
+lacks it (`gh label list --json name -q '.[].name'`), create it with `gh label create <name>` and
+say so. A repository's `AGENTS.md` may name more labels; follow it. Never add `no-changelog` or
 `release`: the first waives the fragment check and is the author's call, the second marks a
 release pull request. Change labels later with `gh pr edit <n> --add-label` or `--remove-label`.
 
