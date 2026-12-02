@@ -1,0 +1,1 @@
+- test: read the CLI's output the same way under GitHub Actions as on a developer's machine, so the suite passes in CI

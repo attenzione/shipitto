@@ -8,8 +8,14 @@ import { makeRepo } from './helpers.js';
 
 const BIN = fileURLToPath(new URL('../bin/shipitto.js', import.meta.url));
 
+// Without GITHUB_ACTIONS: under it `validate` writes annotations to stdout, and these tests would
+// read different output in CI than on a developer's machine.
 function cli(args, cwd) {
-  return spawnSync(process.execPath, [BIN, ...args], { cwd, encoding: 'utf8' });
+  return spawnSync(process.execPath, [BIN, ...args], {
+    cwd,
+    encoding: 'utf8',
+    env: { ...process.env, GITHUB_ACTIONS: '' },
+  });
 }
 
 describe('shipitto', () => {
