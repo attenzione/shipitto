@@ -17,6 +17,8 @@ const FILES = [
   '.github/workflows/publish.yml',
 ];
 
+const DEPENDABOT = '.github/workflows/dependabot-fragment.yml';
+
 describe('init', () => {
   it('scaffolds a repository', async () => {
     const cwd = makeRepo();
@@ -25,7 +27,11 @@ describe('init', () => {
     assert.equal(await init([], ctx), 0);
     assert.deepEqual(
       ctx.out,
-      FILES.map((file) => `created  ${file}`),
+      FILES.flatMap((file) =>
+        file === DEPENDABOT
+          ? [`created  ${file}`, 'branch   main (checked out, origin names no default)']
+          : [`created  ${file}`]
+      ),
     );
     assert.match(read(cwd, 'CHANGELOG.md'), /^# Changelog\n[\s\S]*\n## \[Unreleased\]\n/);
     assert.deepEqual(await loadConfig(cwd), {
@@ -56,7 +62,39 @@ describe('init', () => {
     run(cwd, ['checkout', '--quiet', '-b', 'trunk']);
     await init([], context(cwd));
 
-    assert.match(read(cwd, '.github/workflows/dependabot-fragment.yml'), /\n {4}branches: \[trunk\]\n/);
+    assert.match(read(cwd, DEPENDABOT), /\n {4}branches: \[trunk\]\n/);
+  });
+
+  it('asks the remote for its default branch when origin/HEAD is not set', async () => {
+    const remote = makeRepo({}, { git: false });
+    run(remote, ['init', '--quiet', '--bare', '--initial-branch=main']);
+    const cwd = makeRepo();
+    commit(cwd, { 'README.md': '# Repo\n' });
+    run(cwd, ['remote', 'add', 'origin', remote]);
+    run(cwd, ['push', '--quiet', '--set-upstream', 'origin', 'main']);
+    run(cwd, ['checkout', '--quiet', '-b', 'chore/shipitto']);
+    const ctx = context(cwd);
+
+    await init([], ctx);
+    assert.match(read(cwd, DEPENDABOT), /\n {4}branches: \[main\]\n/);
+    assert.ok(ctx.out.includes('branch   main (from the remote origin)'));
+  });
+
+  it('quotes a branch name that YAML would read differently', async () => {
+    const cwd = makeRepo();
+    run(cwd, ['checkout', '--quiet', '-b', 'release,$&']);
+    await init([], context(cwd));
+
+    assert.match(read(cwd, DEPENDABOT), /\n {4}branches: \["release,\$&"\]\n/);
+  });
+
+  it('leaves no placeholder in any file it writes', async () => {
+    const cwd = makeRepo();
+    await init([], context(cwd));
+
+    for (const file of FILES) {
+      assert.doesNotMatch(read(cwd, file), /SHIPITTO_DEFAULT_BRANCH/, file);
+    }
   });
 
   it('writes a publish workflow with every line commented out', async () => {

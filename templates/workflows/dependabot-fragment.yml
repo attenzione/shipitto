@@ -4,7 +4,7 @@ name: Dependabot fragment
 
 on:
   pull_request_target:
-    branches: [__defaultBranch__]
+    branches: [SHIPITTO_DEFAULT_BRANCH]
     # `@dependabot recreate` force-pushes over the fragment commit, so it has to be added again.
     types: [opened, reopened, synchronize]
 

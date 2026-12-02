@@ -32,6 +32,11 @@ through `npx`, without installing the repository's dependencies. shipitto needs 
 | `.github/workflows/publish.yml`                  | The [publish template](#publish-template), every line commented out.     |
 | `.github/release.yml`                            | How GitHub groups pull requests in a release's description.              |
 
+The Dependabot workflow runs for pull requests against the default branch. `init` reads it from
+`origin/HEAD`, else asks the remote, else takes the branch checked out, and prints the branch with
+where it came from: `branch   main (from origin/HEAD)`. When it says `checked out`, check that
+this is the default branch.
+
 ### Install the skills
 
 The package ships its [skills](#skills) in its `skills/` folder. After `pnpm add`, pnpm reports

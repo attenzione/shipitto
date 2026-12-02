@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -9,9 +10,9 @@ import { git, RELEASES_DIR, UNRELEASED_DIR } from './fragments.js';
 
 const TEMPLATES = fileURLToPath(new URL('../templates/', import.meta.url));
 
-// What `init` replaces with the default branch's name. A template stays valid YAML with it, so a
-// formatter leaves it alone.
-const PLACEHOLDER = '__defaultBranch__';
+// What `init` replaces with the default branch's name. Neither YAML nor Markdown reads anything
+// into it, so a formatter leaves it alone in any template.
+const PLACEHOLDER = 'SHIPITTO_DEFAULT_BRANCH';
 
 // What a repository needs, as [path in the repository, template]. An empty file has no template.
 const FILES = [
@@ -25,25 +26,55 @@ const FILES = [
   ['.github/workflows/publish.yml', 'workflows/publish.yml'],
 ];
 
-// The branch pull requests are opened against: the remote's default, else the one checked out.
+// The default branch as the remote reports it. A repository that was pushed but never cloned or
+// fetched has no origin/HEAD, and only the remote knows. Git may not ask for credentials, and a
+// remote that does not answer in time is given up on.
+function remoteHead(cwd) {
+  const out = execFileSync('git', ['ls-remote', '--symref', 'origin', 'HEAD'], {
+    cwd,
+    encoding: 'utf8',
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+    stdio: ['ignore', 'pipe', 'ignore'],
+    timeout: 10_000,
+  });
+
+  return out.match(/^ref: refs\/heads\/(\S+)\tHEAD$/m)?.[1];
+}
+
+// The branch pull requests are opened against, and where it was found: the remote's default as
+// the last fetch recorded it, then as the remote reports it, then the branch checked out.
 function defaultBranch(cwd) {
-  for (const args of [
-    ['symbolic-ref', '--short', 'refs/remotes/origin/HEAD'],
-    ['symbolic-ref', '--short', 'HEAD'],
-  ]) {
+  const lookups = [
+    [
+      'from origin/HEAD',
+      () => git(cwd, ['symbolic-ref', '--short', 'refs/remotes/origin/HEAD']).replace(/^origin\//, ''),
+    ],
+    ['from the remote origin', () => remoteHead(cwd)],
+    ['checked out, origin names no default', () => git(cwd, ['symbolic-ref', '--short', 'HEAD'])],
+  ];
+
+  for (const [source, lookup] of lookups) {
     try {
-      return git(cwd, args).replace(/^origin\//, '');
+      const name = lookup();
+      if (name) return { name, source };
     } catch {
-      // No remote yet, or not a git checkout: try the next one.
+      // No remote, no answer from it, or not a git checkout: try the next one.
     }
   }
 
-  return 'main';
+  return { name: 'main', source: 'assumed, no git branch found' };
 }
 
-// Scaffolds a repository for shipitto. A file that exists is left as it is.
+// A branch name as a YAML scalar: as it is when YAML reads nothing into it, quoted otherwise. A
+// comma would split it in a flow sequence such as `branches: [main]`.
+function yamlScalar(name) {
+  return /^[A-Za-z][\w./-]*$/.test(name) ? name : JSON.stringify(name);
+}
+
+// Scaffolds a repository for shipitto. A file that exists is left as it is. The default branch is
+// looked up only for a template that names it, so a rerun asks no remote.
 export default async function init(_args, { cwd, stdout }) {
-  const branch = defaultBranch(cwd);
+  let branch;
 
   for (const [file, template] of FILES) {
     const target = path.join(cwd, file);
@@ -53,11 +84,19 @@ export default async function init(_args, { cwd, stdout }) {
       continue;
     }
 
-    const content = template ? await readFile(path.join(TEMPLATES, template), 'utf8') : '';
+    let content = template ? await readFile(path.join(TEMPLATES, template), 'utf8') : '';
+    const namesBranch = content.includes(PLACEHOLDER);
+
+    if (namesBranch) {
+      branch ??= defaultBranch(cwd);
+      // A function, so that `$&` and the like in a branch name are not read as patterns.
+      content = content.replaceAll(PLACEHOLDER, () => yamlScalar(branch.name));
+    }
 
     await mkdir(path.dirname(target), { recursive: true });
-    await writeFile(target, content.replaceAll(PLACEHOLDER, branch));
+    await writeFile(target, content);
     stdout(`created  ${file}`);
+    if (namesBranch) stdout(`branch   ${branch.name} (${branch.source})`);
   }
 
   return 0;

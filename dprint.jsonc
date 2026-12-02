@@ -12,7 +12,7 @@
     // A link to skills/, which is formatted under its own name.
     ".claude"
   ],
-  // Unversioned: each plugin resolves from node_modules, where package.json pins it.
+  // Unversioned: each plugin resolves from node_modules, at the version pnpm-lock.yaml pins.
   "plugins": [
     "npm:@dprint/typescript",
     "npm:@dprint/json",

@@ -56,6 +56,9 @@ pnpm exec shipitto init
 ```
 
 `init` creates the files below and leaves any that exist as they are. Show the user its output.
+Its `branch` line names the branch written into `.github/workflows/dependabot-fragment.yml` and
+where it came from. When it says `checked out`, no remote named a default: confirm the branch with
+the user, and correct `branches:` in that file when it is not the default.
 
 | File                                             | Purpose                                                                  |
 | ------------------------------------------------ | ------------------------------------------------------------------------ |
