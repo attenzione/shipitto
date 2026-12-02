@@ -1,0 +1,4 @@
+- feat: a changelog entry ends with the number of the pull request that added its fragment, such as `(#12)`
+  - `shipitto release` reads it from the end of the subject of the commit that added the fragment, where a squash merge leaves it
+  - `shipitto status` prints the entries as a release would write them
+  - an entry that already names the pull request, and one whose commit names none, are written as they are

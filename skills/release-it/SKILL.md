@@ -71,7 +71,8 @@ pnpm exec shipitto release <patch|minor|major|x.y.z>
 
 The command writes the new version to the version files, adds the version's section to
 `CHANGELOG.md`, and moves the fragments to `.changelog/releases/<version>/`. It prints the new
-version on the first line, then the released entries. It refuses a version below the current
+version on the first line, then the released entries. An entry ends with the number of the pull
+request that added its fragment, such as `(#12)`, where a squash merge recorded it. It refuses a version below the current
 one. With `--dry-run` it makes every check and prints the same, and writes nothing: use it to
 show the user a release before it is written.
 

@@ -112,6 +112,32 @@ describe('release', () => {
     assert.match(read(cwd, 'CHANGELOG.md'), /\n- feat: export .* in one archive, built in the background\n- fix: /);
   });
 
+  it('ends each entry with the pull request that added its fragment', async () => {
+    const cwd = repo();
+    commit(cwd, { '.changelog/unreleased/a.md': '- fix: no number in the subject\n' }, 'fix: a plain commit');
+    commit(cwd, { '.changelog/unreleased/b.md': '- feat: one\n  - detail\n- fix: two  \n' }, 'feat: one and two (#12)');
+    commit(
+      cwd,
+      { '.changelog/unreleased/c.md': '- feat: names it already (#7)\n- fix: names another, see #70\n' },
+      'feat: three (#7)',
+    );
+    write(cwd, { '.changelog/unreleased/d.md': '- ci: not committed yet\n' });
+    const ctx = context(cwd);
+
+    assert.equal(await release(['minor'], ctx), 0);
+    assert.deepEqual(ctx.out[1].split('\n'), [
+      '- feat: names it already (#7)',
+      '- fix: names another, see #70 (#7)',
+      '- feat: one (#12)',
+      '- fix: two (#12)',
+      '- fix: no number in the subject',
+      '- ci: not committed yet',
+    ]);
+    assert.match(read(cwd, 'CHANGELOG.md'), /\n- feat: one \(#12\)\n- fix: two \(#12\)\n/);
+    // The fragment itself is filed as it was written.
+    assert.equal(read(cwd, '.changelog/releases/1.3.0/b.md'), '- feat: one\n  - detail\n- fix: two  \n');
+  });
+
   it('accepts an explicit version', async () => {
     const cwd = repo({ '.changelog/unreleased/one.md': '- feat: one\n' });
     const ctx = context(cwd);

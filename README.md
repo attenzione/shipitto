@@ -88,6 +88,7 @@ type; indented sub-bullets hold detail that stays in the fragment.
 - An exclamation mark before the colon marks a breaking change: `feat!: …`.
 - An entry may wrap onto indented lines. A release joins them into the one line the changelog
   shows.
+- An entry does not carry its pull request's number. A release adds it.
 - Nothing but entries, indented detail and blank lines is allowed.
 
 `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with one
@@ -101,9 +102,14 @@ _Incoming fragments: see [.changelog/unreleased/](.changelog/unreleased/)_
 
 ## [1.1.2] - 2024-09-27
 
-- feat: export every report of a project in one archive
-- fix(api): answer an empty search with an empty list
+- feat: export every report of a project in one archive (#41)
+- fix(api): answer an empty search with an empty list (#38)
 ```
+
+An entry ends with the number of the pull request that added its fragment. A release reads it
+from the commit that added the fragment, where a squash merge leaves it at the end of the
+subject: `fix(api): answer an empty search with an empty list (#38)`. An entry whose commit names
+no pull request is written as it is.
 
 Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html), and a release's tag
 is `v` and the version: `v1.1.2`.

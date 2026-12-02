@@ -37,6 +37,8 @@ the left margin, then a type, a colon, a space and the description.
 - An exclamation mark before the colon marks a breaking change: `feat!: …` or
   `refactor(api)!: …`. The `release-it` skill reads it when it suggests the next version.
 - Sub-bullets are indented by two spaces and carry no type.
+- A headline does not carry its pull request's number. A release appends it, as `(#12)`, from the
+  squash merge that added the fragment.
 - A headline may wrap onto indented lines, up to its first sub-bullet or blank line. A release
   joins them into the one line the changelog shows.
 - Nothing else sits at the left margin: no heading, no prose, no `*` bullet.

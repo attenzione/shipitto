@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readdir } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 export const UNRELEASED_DIR = '.changelog/unreleased';
@@ -64,18 +64,22 @@ export function topLevelBullets(content) {
   return bullets.join('\n');
 }
 
-// The unreleased fragments in the order git added them since the last release, newest first.
-// Those git does not track yet follow, by name.
-export async function unreleasedFragments(cwd) {
+// A squash merge ends the commit's subject with the pull request's number: "fix: a thing (#12)".
+const PULL_REQUEST = /\(#(\d+)\)$/;
+
+// The fragments git added since the last release, newest first, as [name, pull request]. The pull
+// request is the one whose squash merge added the fragment, or null when the subject names none.
+function addedSinceRelease(cwd) {
   const tag = previousReleaseTag(cwd);
   let log = '';
 
   try {
+    // One block per commit: "\x01", its subject, then the fragments it added.
     log = git(cwd, [
       'log',
       ...(tag ? [`${tag}..HEAD`] : []),
       '--diff-filter=A',
-      '--format=',
+      '--format=%x01%s',
       '--name-only',
       '--',
       `${UNRELEASED_DIR}/*.md`,
@@ -84,15 +88,26 @@ export async function unreleasedFragments(cwd) {
     // Not a git checkout, or no commit yet: every fragment counts as untracked.
   }
 
-  const tracked = [
-    ...new Set(
-      log
-        .split('\n')
-        .map((line) => line.trim())
-        .filter((line) => line.startsWith(`${UNRELEASED_DIR}/`))
-        .map((line) => path.basename(line)),
-    ),
-  ];
+  const added = new Map();
+
+  for (const block of log.split('\x01').slice(1)) {
+    const [subject, ...files] = block.split('\n').map((line) => line.trim());
+    const number = subject.match(PULL_REQUEST)?.[1];
+
+    for (const file of files.filter((line) => line.startsWith(`${UNRELEASED_DIR}/`))) {
+      const name = path.basename(file);
+      // A fragment deleted and added again counts where it was added last.
+      if (!added.has(name)) added.set(name, number ? Number(number) : null);
+    }
+  }
+
+  return added;
+}
+
+// The unreleased fragments in the order git added them since the last release, newest first, as
+// `{ name, pullRequest }`. Those git does not track yet follow, by name.
+async function ordered(cwd) {
+  const added = addedSinceRelease(cwd);
 
   let present;
   try {
@@ -101,6 +116,36 @@ export async function unreleasedFragments(cwd) {
     return [];
   }
 
-  const untracked = present.filter((name) => !tracked.includes(name)).sort(compareBytes);
-  return [...tracked.filter((name) => present.includes(name)), ...untracked];
+  const tracked = [...added].filter(([name]) => present.includes(name));
+  const untracked = present.filter((name) => !added.has(name)).sort(compareBytes);
+
+  return [
+    ...tracked.map(([name, pullRequest]) => ({ name, pullRequest })),
+    ...untracked.map((name) => ({ name, pullRequest: null })),
+  ];
+}
+
+// The names of the unreleased fragments, in release order.
+export async function unreleasedFragments(cwd) {
+  return (await ordered(cwd)).map(({ name }) => name);
+}
+
+// The unreleased fragments in release order, each with its text and its pull request.
+export async function unreleased(cwd) {
+  return Promise.all(
+    (await ordered(cwd)).map(async (fragment) => ({
+      ...fragment,
+      content: await readFile(path.join(cwd, UNRELEASED_DIR, fragment.name), 'utf8'),
+    })),
+  );
+}
+
+// The changelog entries of a fragment: its headlines, each ending with the pull request's number
+// unless it already names it.
+export function entryLines({ content, pullRequest }) {
+  const lines = topLevelBullets(content).split('\n').filter(Boolean);
+  if (!pullRequest) return lines;
+
+  const named = new RegExp(`#${pullRequest}(?!\\d)`);
+  return lines.map((line) => (named.test(line) ? line : `${line.trimEnd()} (#${pullRequest})`));
 }
