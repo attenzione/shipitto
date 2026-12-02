@@ -1,0 +1,2 @@
+- feat: the Dependabot workflow takes an optional `token` secret to push the fragment with, so the pull request's checks run on the fragment commit
+  - the workflow `init` writes passes `SHIPITTO_TOKEN`, and without it the fragment is pushed with `GITHUB_TOKEN` as before
