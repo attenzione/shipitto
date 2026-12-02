@@ -37,9 +37,27 @@ export function previousReleaseTag(cwd) {
   }
 }
 
-// Only the top-level bullets of a fragment reach CHANGELOG.md; its sub-bullets stay in the fragment.
+const SUB_BULLET = /^\s+-(\s|$)/;
+
+// Only the top-level bullets of a fragment reach CHANGELOG.md, one line each; its sub-bullets stay
+// in the fragment. A headline wrapped onto indented lines is joined back into one line: those
+// lines end at its first sub-bullet or blank line.
 export function topLevelBullets(content) {
-  return (content.match(/^- .*/gm) || []).join('\n');
+  const bullets = [];
+  let wrapping = false;
+
+  for (const line of content.split(/\r?\n/)) {
+    if (line.startsWith('- ')) {
+      bullets.push(line);
+      wrapping = true;
+    } else if (wrapping && /^\s+\S/.test(line) && !SUB_BULLET.test(line)) {
+      bullets.push(`${bullets.pop().trimEnd()} ${line.trim()}`);
+    } else {
+      wrapping = false;
+    }
+  }
+
+  return bullets.join('\n');
 }
 
 // The unreleased fragments in the order git added them since the last release, newest first.

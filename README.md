@@ -86,6 +86,8 @@ type; indented sub-bullets hold detail that stays in the fragment.
 - The types are `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`,
   `style` and `test`. A scope in parentheses may follow the type.
 - An exclamation mark before the colon marks a breaking change: `feat!: …`.
+- An entry may wrap onto indented lines. A release joins them into the one line the changelog
+  shows.
 - Nothing but entries, indented detail and blank lines is allowed.
 
 `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with one

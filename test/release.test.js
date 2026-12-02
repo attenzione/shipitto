@@ -87,6 +87,31 @@ describe('release', () => {
     assert.deepEqual(ctx.out[1].split('\n'), ['- fix: new', '- feat: kept by mistake']);
   });
 
+  it('joins a wrapped headline into one entry, and leaves the detail behind', async () => {
+    const cwd = repo({
+      '.changelog/unreleased/wrapped.md': [
+        '- feat: export every report of a project in one  ',
+        '  archive, built in',
+        '    the background',
+        '  - a detail',
+        '    that wraps too',
+        '  not part of the headline any more',
+        '',
+        '  nor is this',
+        '- fix: a headline on one line',
+        '',
+      ].join('\n'),
+    });
+    const ctx = context(cwd);
+
+    assert.equal(await release(['minor', '--date', '2026-01-01'], ctx), 0);
+    assert.deepEqual(ctx.out[1].split('\n'), [
+      '- feat: export every report of a project in one archive, built in the background',
+      '- fix: a headline on one line',
+    ]);
+    assert.match(read(cwd, 'CHANGELOG.md'), /\n- feat: export .* in one archive, built in the background\n- fix: /);
+  });
+
   it('accepts an explicit version', async () => {
     const cwd = repo({ '.changelog/unreleased/one.md': '- feat: one\n' });
     const ctx = context(cwd);

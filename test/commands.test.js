@@ -151,6 +151,14 @@ describe('status', () => {
     );
   });
 
+  it('prints a wrapped headline as the one entry a release would write', async () => {
+    const cwd = repo('1.2.3', {
+      '.changelog/unreleased/a.md': '- feat: add a thing that takes\n  two lines to say\n  - detail\n',
+    });
+
+    assert.deepEqual((await json(cwd)).entries, ['- feat: add a thing that takes two lines to say']);
+  });
+
   it('suggests a patch for fixes and for nothing at all', async () => {
     assert.equal((await json(repo('1.2.3', { '.changelog/unreleased/a.md': '- fix: mend\n' }))).suggested, 'patch');
 
