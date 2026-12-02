@@ -1,0 +1,4 @@
+- fix: label a pull request by what the change does, so a repaired test suite gets `bug` and `ci`
+  - the `pull-request` skill has a `ci` label, applies `bug` to any repair whatever the title's type, and creates a label the repository lacks
+  - the `shipitto-setup` skill creates the `ci` label
+  - on a branch whose pull request is already merged, the `pull-request` skill starts a new branch from the default branch without asking

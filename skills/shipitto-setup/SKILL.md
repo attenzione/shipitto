@@ -116,12 +116,14 @@ Ask the user, then write `pullRequests` to `.shipitto.json`:
 | `{ "draft": false }` | Work ships through pull requests, opened ready for review. |
 | `false` | No pull requests: commits go straight to the default branch, and `release-it` commits, tags and publishes in one run. |
 
-In a repository that uses pull requests, create the two labels the skills and the workflows
-refer to, unless they exist:
+In a repository that uses pull requests, create the labels the skills and the workflows refer
+to, unless they exist. GitHub gives a new repository `bug`, `documentation` and `enhancement`;
+these three are missing:
 
 ```bash
 gh label create release --description "Release pull request" --color 0E8A16
 gh label create no-changelog --description "Needs no changelog fragment" --color EDEDED
+gh label create ci --description "Continuous integration and workflows" --color 1D76DB
 ```
 
 ## 5. Check the merge settings
