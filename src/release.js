@@ -1,10 +1,10 @@
-import { mkdir, readFile, rename } from 'node:fs/promises';
+import { mkdir, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { compareVersions, hasSection, readChangelog, today, withSection, writeChangelog } from './changelog.js';
 import { loadConfig } from './config.js';
-import { RELEASES_DIR, topLevelBullets, UNRELEASED_DIR, unreleasedFragments } from './fragments.js';
+import { entryLines, RELEASES_DIR, unreleased, UNRELEASED_DIR } from './fragments.js';
 import { fragmentProblems } from './validate.js';
 import { bump, BUMPS, currentVersion, SEMVER, writeVersion } from './versionfiles.js';
 
@@ -61,21 +61,17 @@ export default async function release(args, { cwd, stdout, stderr }) {
     return 1;
   }
 
-  const fragments = await unreleasedFragments(cwd);
-  const contents = await Promise.all(
-    fragments.map((name) => readFile(path.join(cwd, UNRELEASED_DIR, name), 'utf8')),
-  );
+  const fragments = await unreleased(cwd);
 
   // A malformed fragment would put a malformed line into the changelog, so nothing is written.
-  const broken = fragments.filter((_, index) => fragmentProblems(contents[index]).length > 0);
+  const broken = fragments.filter(({ content }) => fragmentProblems(content).length > 0).map(({ name }) => name);
 
   if (broken.length > 0) {
     stderr(`Error: fix these fragments first, "shipitto validate" says what is wrong:\n  ${broken.join('\n  ')}`);
     return 1;
   }
 
-  const entries = contents.map(topLevelBullets).filter(Boolean).join('\n')
-    || `- chore: bump version to ${version} only, no changes`;
+  const entries = fragments.flatMap(entryLines).join('\n') || `- chore: bump version to ${version} only, no changes`;
 
   if (values['dry-run']) {
     stdout(version);
@@ -89,7 +85,7 @@ export default async function release(args, { cwd, stdout, stderr }) {
   const directory = path.join(cwd, RELEASES_DIR, version);
   await mkdir(directory, { recursive: true });
 
-  for (const name of fragments) {
+  for (const { name } of fragments) {
     await rename(path.join(cwd, UNRELEASED_DIR, name), path.join(directory, name));
   }
 

@@ -160,6 +160,16 @@ describe('status', () => {
     assert.deepEqual((await json(cwd)).entries, ['- feat: add a thing that takes two lines to say']);
   });
 
+  it('prints each entry with its pull request, as a release would write it', async () => {
+    const cwd = repo('1.2.3');
+    commit(cwd, { '.changelog/unreleased/a.md': '- fix: mend a thing\n' }, 'fix: mend a thing (#31)');
+    const ctx = context(cwd);
+
+    assert.deepEqual((await json(cwd)).entries, ['- fix: mend a thing (#31)']);
+    assert.equal(await status([], ctx), 0);
+    assert.match(ctx.out[0], /\nUnreleased \(1 fragment\):\n- fix: mend a thing \(#31\)\n/);
+  });
+
   it('suggests a patch for fixes and for nothing at all', async () => {
     assert.equal((await json(repo('1.2.3', { '.changelog/unreleased/a.md': '- fix: mend\n' }))).suggested, 'patch');
 

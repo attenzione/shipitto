@@ -1,9 +1,7 @@
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { loadConfig } from './config.js';
-import { topLevelBullets, UNRELEASED_DIR, unreleasedFragments } from './fragments.js';
+import { entryLines, unreleased } from './fragments.js';
 import { bump, BUMPS, currentVersion } from './versionfiles.js';
 
 const BREAKING = /^- \w+(\([^)]+\))?!:/;
@@ -19,16 +17,12 @@ function suggestedBump(version, entries) {
 export async function readStatus(cwd) {
   const config = await loadConfig(cwd);
   const version = await currentVersion(cwd, config);
-  const fragments = await unreleasedFragments(cwd);
-
-  const contents = await Promise.all(
-    fragments.map((name) => readFile(path.join(cwd, UNRELEASED_DIR, name), 'utf8')),
-  );
-  const entries = contents.map(topLevelBullets).filter(Boolean).join('\n').split('\n').filter(Boolean);
+  const fragments = await unreleased(cwd);
+  const entries = fragments.flatMap(entryLines);
 
   return {
     entries,
-    fragments,
+    fragments: fragments.map(({ name }) => name),
     next: Object.fromEntries(BUMPS.map((level) => [level, bump(version, level)])),
     pullRequests: config.pullRequests,
     suggested: suggestedBump(version, entries),
