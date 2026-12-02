@@ -14,6 +14,14 @@ name: Dependabot
 #       permissions:
 #         contents: write
 #         pull-requests: read
+#       secrets:
+#         token: ${{ secrets.CHANGELOG_TOKEN }}
+#
+# GitHub starts no workflow for a push made with GITHUB_TOKEN, so without `token` no check runs on
+# the fragment commit, and a pull request whose checks are required cannot merge. A fine-grained
+# personal access token, limited to the repository with Contents read and write, makes the push
+# start them. A run that Dependabot starts reads Dependabot secrets and a run a maintainer starts
+# reads Actions secrets, so store it in both. Without it, the fragment is pushed with GITHUB_TOKEN.
 #
 # The CLI version is the one the pull request's package.json pins, and Node is the one it declares
 # there. In shipitto itself, which cannot depend on itself, the checked-out CLI runs instead.
@@ -33,6 +41,10 @@ on:
         description: The file that declares the Node to run on. In package.json, actions/setup-node reads volta.node, devEngines.runtime, then engines.node.
         type: string
         default: package.json
+    secrets:
+      token:
+        description: A token to push the fragment with, so that the push starts the pull request's workflows. Without it, the fragment is pushed with GITHUB_TOKEN and no check runs on it.
+        required: false
 
 jobs:
   changelog:
@@ -44,11 +56,12 @@ jobs:
       contents: write
       pull-requests: read
     steps:
+      # The push below uses the token checked out with: with `token`, it starts the PR's checks.
       - name: Checkout PR branch
         uses: actions/checkout@v7
         with:
           ref: ${{ github.head_ref }}
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.token || secrets.GITHUB_TOKEN }}
 
       # fetch-metadata may refuse a PR that already carries our commit, so skip before calling it.
       - name: Check for an existing fragment
