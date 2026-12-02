@@ -1,0 +1,7 @@
+- feat: prereleases are released as a train that the final version folds: `release minor --pre rc` starts one, `release pre` continues it and `release final` ends it
+  - each prerelease keeps its own changelog section; the final version lists its own entries and theirs, their sections leave `CHANGELOG.md` and their fragments are filed with its own
+  - before, releasing `1.3.0-rc.1` filed every fragment under it, and `1.3.0` got a "no changes" placeholder
+  - on a prerelease a bare `patch`, `minor` or `major` is refused, where it skipped the version the prereleases led to
+  - `shipitto status` prints the next prerelease and the final version on a prerelease
+  - prereleases are ordered as Semantic Versioning orders them, so `rc.10` no longer sorts below `rc.2`
+  - the publish template, and this repository's own publish workflow, keep a prerelease off npm's `latest` tag, Docker's `latest` tag and the major tag

@@ -161,22 +161,44 @@ The files a release writes the new version to. The default is `package.json` alo
 
 Run a command as `pnpm exec shipitto <command>`.
 
-| Command                                                                           | Does                                                                                                                                                                                                                                                                                                                                                   |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `shipitto init`                                                                   | Scaffolds the repository, as [Install](#install) lists. Never overwrites a file.                                                                                                                                                                                                                                                                       |
-| `shipitto fragment [--branch <name>]`                                             | Prints where the fragment of the current branch, or the named one, belongs.                                                                                                                                                                                                                                                                            |
-| `shipitto validate [<file>...] [--base <ref>]`                                    | Checks the given fragments, or every unreleased one. With `--base`, checks the fragments the branch adds since it left `<ref>`, and fails when it adds none. Exits 1 on any problem. Under GitHub Actions the problems are annotations.                                                                                                                |
-| `shipitto title <text>`                                                           | Checks that a pull request title or a commit subject starts with a type, as an entry does. Exits 1 when it does not. Under GitHub Actions the problem is an annotation.                                                                                                                                                                                |
-| `shipitto status [--json]`                                                        | Prints the version, the unreleased entries in release order, the version each bump gives and a suggested bump.                                                                                                                                                                                                                                         |
-| `shipitto release <patch\|minor\|major\|x.y.z> [--date <YYYY-MM-DD>] [--dry-run]` | Writes the new version to the version files, adds its section to `CHANGELOG.md`, moves the fragments to `.changelog/releases/<version>/`, and prints the version and the entries. Writes nothing when a fragment is malformed. Refuses a version below the current one. With `--dry-run` it makes every check and prints the same, and writes nothing. |
-| `shipitto notes <version> [--plain]`                                              | Prints the entries of a released version. `--plain` drops code spans, for a tag message.                                                                                                                                                                                                                                                               |
-| `shipitto section <version> --date <YYYY-MM-DD> [<fragment>...]`                  | Writes, or writes over, a released version's section from the fragments given, in that order. Without fragments it takes those in `.changelog/releases/<version>/`. The setup skill rebuilds a changelog from history with it.                                                                                                                         |
-| `shipitto dependabot <branch> <title> [packages]`                                 | Writes the fragment for a Dependabot pull request.                                                                                                                                                                                                                                                                                                     |
+| Command                                                                                                    | Does                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shipitto init`                                                                                            | Scaffolds the repository, as [Install](#install) lists. Never overwrites a file.                                                                                                                                                                                                                                                                                                                                       |
+| `shipitto fragment [--branch <name>]`                                                                      | Prints where the fragment of the current branch, or the named one, belongs.                                                                                                                                                                                                                                                                                                                                            |
+| `shipitto validate [<file>...] [--base <ref>]`                                                             | Checks the given fragments, or every unreleased one. With `--base`, checks the fragments the branch adds since it left `<ref>`, and fails when it adds none. Exits 1 on any problem. Under GitHub Actions the problems are annotations.                                                                                                                                                                                |
+| `shipitto title <text>`                                                                                    | Checks that a pull request title or a commit subject starts with a type, as an entry does. Exits 1 when it does not. Under GitHub Actions the problem is an annotation.                                                                                                                                                                                                                                                |
+| `shipitto status [--json]`                                                                                 | Prints the version, the unreleased entries in release order, the version each bump gives and a suggested bump. On a prerelease it prints the next prerelease and the final version in their place.                                                                                                                                                                                                                     |
+| `shipitto release <patch\|minor\|major\|pre\|final\|x.y.z> [--pre <id>] [--date <YYYY-MM-DD>] [--dry-run]` | Writes the new version to the version files, adds its section to `CHANGELOG.md`, moves the fragments to `.changelog/releases/<version>/`, and prints the version and the entries. Writes nothing when a fragment is malformed. Refuses a version below the current one. With `--dry-run` it makes every check and prints the same, and writes nothing. `--pre`, `pre` and `final` release [prereleases](#prereleases). |
+| `shipitto notes <version> [--plain]`                                                                       | Prints the entries of a released version. `--plain` drops code spans, for a tag message.                                                                                                                                                                                                                                                                                                                               |
+| `shipitto section <version> --date <YYYY-MM-DD> [<fragment>...]`                                           | Writes, or writes over, a released version's section from the fragments given, in that order. Without fragments it takes those in `.changelog/releases/<version>/`. The setup skill rebuilds a changelog from history with it.                                                                                                                                                                                         |
+| `shipitto dependabot <branch> <title> [packages]`                                                          | Writes the fragment for a Dependabot pull request.                                                                                                                                                                                                                                                                                                                                                                     |
 
 `status` suggests a major bump for an entry marked breaking (a minor one while the version is
 below 1.0.0), a minor bump for a `feat` entry, and a patch otherwise. `release` takes the
 fragments in the order git added them since the last `v<version>` tag, newest first, and dates
 the section with the local date.
+
+### Prereleases
+
+A prerelease is a draft of the version it leads to, and the final version takes the drafts in.
+
+| Command                           | From         | Gives        |
+| --------------------------------- | ------------ | ------------ |
+| `shipitto release minor --pre rc` | `1.2.3`      | `1.3.0-rc.1` |
+| `shipitto release pre`            | `1.3.0-rc.1` | `1.3.0-rc.2` |
+| `shipitto release final`          | `1.3.0-rc.2` | `1.3.0`      |
+
+- Each prerelease gets its own section in `CHANGELOG.md`, with the entries added since the one
+  before, and its fragments are filed under `.changelog/releases/<version>/`.
+- The final version lists its own entries, then those of every prerelease, newest first. The
+  prerelease sections leave the changelog, and their fragments are filed with the final
+  version's. A version named outright, `shipitto release 1.3.0`, does the same.
+- On a prerelease, `patch`, `minor` and `major` need `--pre`: a bare level would skip the version
+  the prereleases lead to. `shipitto release major --pre rc` on `1.3.0-rc.2` gives `2.0.0-rc.1`,
+  and `2.0.0` then takes in all of them.
+- The id is one word, such as `rc` or `beta`. Name the version outright for anything else:
+  `shipitto release 1.3.0-beta.1`.
+- Prereleases are ordered as Semantic Versioning orders them, so `rc.10` comes after `rc.2`.
 
 ## Skills
 
@@ -267,6 +289,10 @@ Both take these inputs:
 until you uncomment the parts you need. Its trigger is `release: types: [released]`: it runs when
 the `release-it` skill publishes the GitHub Release. Because you create the release yourself,
 GitHub starts the workflow; a release created by another workflow's default token would not.
+
+A prerelease does not start it. Add `prereleased` to the types to publish prereleases too: the
+`npm` job then publishes one under the dist-tag `next`, the `docker` job leaves `latest` where it
+is, and the `major-tag` job does not run.
 
 The template holds four example jobs:
 

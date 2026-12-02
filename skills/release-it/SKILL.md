@@ -52,7 +52,9 @@ pnpm exec shipitto status
 ```
 
 Show the user the unreleased entries. A fragment that fails validation is fixed first, in its
-wording only. With no unreleased fragment, say so and ask whether to release anyway.
+wording only. With no unreleased fragment, say so and ask whether to release anyway. On a
+prerelease that is no reason to ask: the final version takes in the entries of the prereleases
+before it.
 
 ### 3. Ask for the bump
 
@@ -61,12 +63,20 @@ breaking with `!` (minor while the version is below 1.0.0), minor for a `feat` e
 patch. Ask the user to choose patch, minor or major, showing the version each one gives, with
 the suggested one first. The user may name an explicit version in place of a bump.
 
+A prerelease is the user's to ask for: `--pre <id>` beside the bump gives the first one, so
+`minor --pre rc` turns `1.2.3` into `1.3.0-rc.1`. While the version is a prerelease, `status`
+prints two versions in place of the three: `pre`, the next prerelease, and `final`, the version
+they lead to. Ask the user to choose between those two. A bare `patch`, `minor` or `major` is
+refused there.
+
 Never choose the bump for the user.
 
 ### 4. Write the release
 
 ```bash
 pnpm exec shipitto release <patch|minor|major|x.y.z>
+pnpm exec shipitto release <patch|minor|major> --pre <id>   # the first prerelease
+pnpm exec shipitto release <pre|final>                      # the next prerelease, or the version they lead to
 ```
 
 The command writes the new version to the version files, adds the version's section to
@@ -75,6 +85,9 @@ version on the first line, then the released entries. An entry ends with the num
 request that added its fragment, such as `(#12)`, where a squash merge recorded it. It refuses a version below the current
 one. With `--dry-run` it makes every check and prints the same, and writes nothing: use it to
 show the user a release before it is written.
+
+A final version takes in the prereleases before it: their entries follow its own in its section,
+their sections leave `CHANGELOG.md`, and their fragments move to its directory.
 
 ### 5. Do the repository's own release steps
 
@@ -126,7 +139,8 @@ may have merged since.
 Tell the user what is about to happen, and wait for a yes: the tag `v<version>` on
 `<short commit>`, its push, and the GitHub Release. Name the workflows that a tag or a release
 starts in this repository (look in `.github/workflows/` for `tags:` and `release:` triggers),
-since a publish cannot be taken back.
+since a publish cannot be taken back. A workflow that runs on `release: types: [released]` does
+not run for a prerelease; say so when the version is one.
 
 ### 3. Tag
 
@@ -146,6 +160,12 @@ gh release create v<version> --verify-tag --title "v<version>" --generate-notes
 
 GitHub writes the description from the pull requests merged since the previous release.
 `.github/release.yml` leaves the release pull request out and groups the rest by label.
+
+- For a prerelease, add `--prerelease`.
+- For a final version that follows prereleases, add `--notes-start-tag v<previous final version>`,
+  so that the description covers what the prereleases held and not only what came after the
+  last of them. `git tag --list 'v[0-9]*' --sort=-v:refname` lists the tags, newest first; the
+  previous final version is the first one below this version with no `-` in it.
 
 ### 5. Report
 
@@ -175,7 +195,8 @@ With `"pullRequests": false` the release is one run:
    ```
 
    GitHub's generated description lists pull requests only, and this repository has few or
-   none. The entries file holds the output of `pnpm exec shipitto notes <version>`.
+   none. The entries file holds the output of `pnpm exec shipitto notes <version>`. Add
+   `--prerelease` for a prerelease.
 
 ## Rules
 

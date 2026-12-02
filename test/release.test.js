@@ -242,11 +242,140 @@ describe('release', () => {
 
     const odd = context(cwd);
     assert.equal(await release(['v2.0.0'], odd), 1);
-    assert.match(odd.err[0], /neither a bump level/);
+    assert.match(odd.err[0], /neither a level \(patch, minor, major, pre, final\) nor a semver version/);
 
     const date = context(cwd);
     assert.equal(await release(['patch', '--date', 'today'], date), 1);
     assert.match(date.err[0], /is not a date/);
+  });
+
+  describe('a prerelease train', () => {
+    // Commits what a release wrote and tags it, as the release-it skill does.
+    function ship(cwd, version) {
+      commit(cwd, {}, `chore: release v${version}`);
+      run(cwd, ['tag', `v${version}`]);
+    }
+
+    async function cut(cwd, args) {
+      const ctx = context(cwd);
+      assert.equal(await release(args, ctx), 0);
+      return ctx.out;
+    }
+
+    it('gives each prerelease its own section, and folds them into the final version', async () => {
+      const cwd = repo();
+      commit(cwd, { '.changelog/unreleased/one.md': '- feat: one\n' }, 'feat: one (#1)');
+
+      assert.deepEqual(await cut(cwd, ['minor', '--pre', 'rc', '--date', '2026-01-01']), [
+        '1.3.0-rc.1',
+        '- feat: one (#1)',
+      ]);
+      assert.equal(read(cwd, 'package.json'), PACKAGE.replace('1.2.3', '1.3.0-rc.1'));
+      assert.equal(exists(cwd, '.changelog/releases/1.3.0-rc.1/one.md'), true);
+      ship(cwd, '1.3.0-rc.1');
+
+      commit(cwd, { '.changelog/unreleased/two.md': '- fix: two\n' }, 'fix: two (#2)');
+      assert.deepEqual(await cut(cwd, ['pre', '--date', '2026-01-02']), ['1.3.0-rc.2', '- fix: two (#2)']);
+      assert.equal(
+        read(cwd, 'CHANGELOG.md'),
+        `${CHANGELOG}\n## [1.3.0-rc.2] - 2026-01-02\n\n- fix: two (#2)\n\n## [1.3.0-rc.1] - 2026-01-01\n\n- feat: one (#1)\n`,
+      );
+      ship(cwd, '1.3.0-rc.2');
+
+      commit(cwd, { '.changelog/unreleased/three.md': '- docs: three\n' }, 'docs: three (#3)');
+      assert.deepEqual(await cut(cwd, ['final', '--date', '2026-01-03']), [
+        '1.3.0',
+        '- docs: three (#3)\n- fix: two (#2)\n- feat: one (#1)',
+      ]);
+      assert.equal(
+        read(cwd, 'CHANGELOG.md'),
+        `${CHANGELOG}\n## [1.3.0] - 2026-01-03\n\n- docs: three (#3)\n- fix: two (#2)\n- feat: one (#1)\n`,
+      );
+      assert.equal(read(cwd, 'package.json'), PACKAGE.replace('1.2.3', '1.3.0'));
+
+      for (const name of ['one', 'two', 'three']) {
+        assert.equal(exists(cwd, `.changelog/releases/1.3.0/${name}.md`), true, name);
+      }
+      assert.equal(exists(cwd, '.changelog/releases/1.3.0-rc.1'), false);
+      assert.equal(exists(cwd, '.changelog/releases/1.3.0-rc.2'), false);
+    });
+
+    it('ends in a final version with nothing new, and leaves a placeholder behind', async () => {
+      const cwd = repo({ '.changelog/unreleased/one.md': '- feat: one\n' });
+      await cut(cwd, ['patch', '--pre', 'beta']);
+      assert.deepEqual(await cut(cwd, ['pre']), [
+        '1.2.4-beta.2',
+        '- chore: bump version to 1.2.4-beta.2 only, no changes',
+      ]);
+
+      assert.deepEqual(await cut(cwd, ['final']), ['1.2.4', '- feat: one']);
+      assert.doesNotMatch(read(cwd, 'CHANGELOG.md'), /beta/);
+    });
+
+    it('prints the folded entries on a dry run, and writes nothing', async () => {
+      const cwd = repo({ '.changelog/unreleased/one.md': '- feat: one\n' });
+      await cut(cwd, ['minor', '--pre', 'rc']);
+      const before = read(cwd, 'CHANGELOG.md');
+
+      assert.deepEqual(await cut(cwd, ['final', '--dry-run']), ['1.3.0', '- feat: one']);
+      assert.equal(read(cwd, 'CHANGELOG.md'), before);
+      assert.equal(exists(cwd, '.changelog/releases/1.3.0-rc.1/one.md'), true);
+      assert.equal(exists(cwd, '.changelog/releases/1.3.0'), false);
+    });
+
+    it('keeps both fragments when two releases of the train filed one name', async () => {
+      const cwd = repo({ '.changelog/unreleased/fix-typo.md': '- fix: first\n' });
+      await cut(cwd, ['minor', '--pre', 'rc']);
+      write(cwd, { '.changelog/unreleased/fix-typo.md': '- fix: second\n' });
+      await cut(cwd, ['pre']);
+      write(cwd, { '.changelog/unreleased/fix-typo.md': '- fix: third\n' });
+
+      assert.deepEqual(await cut(cwd, ['final']), ['1.3.0', '- fix: third\n- fix: second\n- fix: first']);
+      assert.equal(read(cwd, '.changelog/releases/1.3.0/fix-typo.md'), '- fix: third\n');
+      assert.equal(read(cwd, '.changelog/releases/1.3.0/fix-typo.rc.2.md'), '- fix: second\n');
+      assert.equal(read(cwd, '.changelog/releases/1.3.0/fix-typo.rc.1.md'), '- fix: first\n');
+    });
+
+    it('folds a train that changed its target, and a final version named outright', async () => {
+      const cwd = repo({ '.changelog/unreleased/one.md': '- feat: one\n' });
+      await cut(cwd, ['minor', '--pre', 'rc']);
+      write(cwd, { '.changelog/unreleased/two.md': '- feat!: two\n' });
+      assert.equal((await cut(cwd, ['major', '--pre', 'rc']))[0], '2.0.0-rc.1');
+
+      assert.deepEqual(await cut(cwd, ['2.0.0', '--date', '2026-03-03']), ['2.0.0', '- feat!: two\n- feat: one']);
+      assert.equal(read(cwd, 'CHANGELOG.md'), `${CHANGELOG}\n## [2.0.0] - 2026-03-03\n\n- feat!: two\n- feat: one\n`);
+    });
+
+    it('leaves the prereleases of an earlier version where they are', async () => {
+      const released =
+        `${CHANGELOG}\n## [1.2.3] - 2026-01-02\n\n- feat: old\n\n## [1.2.3-rc.1] - 2026-01-01\n\n- feat: old\n`;
+      const cwd = repo({ '.changelog/unreleased/one.md': '- feat: one\n', 'CHANGELOG.md': released });
+
+      assert.deepEqual(await cut(cwd, ['minor', '--date', '2026-02-02']), ['1.3.0', '- feat: one']);
+      assert.equal(
+        read(cwd, 'CHANGELOG.md'),
+        released.replace('## [1.2.3] ', '## [1.3.0] - 2026-02-02\n\n- feat: one\n\n## [1.2.3] '),
+      );
+    });
+
+    it('refuses a bare bump level on a prerelease, and a train level off one', async () => {
+      const cwd = repo();
+      await assert.rejects(release(['pre'], context(cwd)), /"pre" continues a prerelease, and 1\.2\.3 is not one/);
+      await assert.rejects(release(['final'], context(cwd)), /"final" continues a prerelease/);
+      await assert.rejects(release(['minor', '--pre', 'rc.1'], context(cwd)), /"rc\.1" is not a prerelease id/);
+
+      const named = context(cwd);
+      assert.equal(await release(['1.3.0-rc.1', '--pre', 'rc'], named), 1);
+      assert.match(named.err[0], /^Error: --pre goes with patch, minor or major\./);
+
+      await cut(cwd, ['minor', '--pre', 'rc']);
+      await assert.rejects(
+        release(['patch'], context(cwd)),
+        /1\.3\.0-rc\.1 is a prerelease\. Release "final" for 1\.3\.0, "pre" for 1\.3\.0-rc\.2, or "patch --pre <id>"/,
+      );
+      await assert.rejects(release(['pre', '--pre', 'beta'], context(cwd)), /--pre goes with patch, minor or major/);
+      assert.equal(read(cwd, 'package.json'), PACKAGE.replace('1.2.3', '1.3.0-rc.1'));
+    });
   });
 
   it('fails without a changelog', async () => {

@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { compareVersions, hasSection, sectionLines, withSection } from '../src/changelog.js';
+import {
+  compareVersions,
+  hasSection,
+  sectionLines,
+  sectionVersions,
+  withoutSections,
+  withSection,
+} from '../src/changelog.js';
 import { CHANGELOG } from './helpers.js';
 
 const RELEASED =
@@ -18,6 +25,20 @@ describe('compareVersions', () => {
     assert.ok(compareVersions('1.0.0-rc.1', '1.0.0') < 0);
     assert.ok(compareVersions('1.0.0', '1.0.0-rc.1') > 0);
     assert.ok(compareVersions('1.0.0-rc.1', '1.0.0-rc.2') < 0);
+  });
+
+  it('orders prereleases as Semantic Versioning does', () => {
+    // The example of the specification, lowest first.
+    const ordered = ['alpha', 'alpha.1', 'alpha.beta', 'beta', 'beta.2', 'beta.11', 'rc.1'].map((id) => `1.0.0-${id}`);
+
+    for (let index = 1; index < ordered.length; index += 1) {
+      assert.ok(compareVersions(ordered[index - 1], ordered[index]) < 0, ordered[index]);
+      assert.ok(compareVersions(ordered[index], ordered[index - 1]) > 0, ordered[index]);
+    }
+
+    assert.ok(compareVersions('1.0.0-rc.2', '1.0.0-rc.10') < 0);
+    assert.ok(compareVersions('1.0.0-1', '1.0.0-rc') < 0);
+    assert.equal(compareVersions('1.0.0-rc.1+build.1', '1.0.0-rc.1+build.2'), 0);
   });
 });
 
@@ -59,6 +80,16 @@ describe('withSection', () => {
       withSection('# Changelog\n', '1.0.0', '2026-01-01', '- feat: one'),
       '# Changelog\n\n## [1.0.0] - 2026-01-01\n\n- feat: one\n',
     );
+  });
+});
+
+describe('sectionVersions and withoutSections', () => {
+  it('lists the versions, and takes sections out', () => {
+    assert.deepEqual(sectionVersions(RELEASED), ['1.1.0', '1.0.0']);
+    assert.deepEqual(sectionVersions(CHANGELOG), []);
+    assert.equal(withoutSections(RELEASED, ['1.1.0']), `${CHANGELOG}\n## [1.0.0] - 2026-01-01\n\n- feat: one\n`);
+    assert.equal(withoutSections(RELEASED, ['1.1.0', '1.0.0']), CHANGELOG);
+    assert.equal(withoutSections(RELEASED, []), RELEASED);
   });
 });
 

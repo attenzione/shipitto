@@ -11,6 +11,8 @@
 #
 # on:
 #   release:
+#     # A prerelease does not start this. To publish prereleases too, add `prereleased` to the
+#     # types: the jobs below then treat one as the comments on them say.
 #     types: [released]
 #
 # permissions:
@@ -46,14 +48,17 @@
 #           node-version-file: package.json
 #           registry-url: https://registry.npmjs.org
 #
-#       - run: npm publish --provenance --access public
+#       # A prerelease goes out under the dist-tag "next", so that "latest" stays the last release.
+#       - run: npm publish --provenance --access public --tag "$DIST_TAG"
 #         env:
+#           DIST_TAG: ${{ github.event.release.prerelease && 'next' || 'latest' }}
 #           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
 #   # ---------------------------------------------------------------------------------------
 #   # Build a Docker image and push it to GitHub's registry as ghcr.io/<owner>/<repo>, tagged
-#   # 1.2.3, 1.2 and latest. For Docker Hub, add a second docker/login-action step with a
-#   # username and an access token, and a second line under `images`.
+#   # 1.2.3, 1.2 and latest. A prerelease is tagged with its version alone. For Docker Hub, add a
+#   # second docker/login-action step with a username and an access token, and a second line
+#   # under `images`.
 #   # ---------------------------------------------------------------------------------------
 #   docker:
 #     name: Publish the Docker image
@@ -89,7 +94,7 @@
 #           tags: |
 #             type=semver,pattern={{version}}
 #             type=semver,pattern={{major}}.{{minor}}
-#             type=raw,value=latest
+#             type=raw,value=latest,enable=${{ !github.event.release.prerelease }}
 #
 #       - uses: docker/build-push-action@v7
 #         with:
@@ -135,6 +140,8 @@
 #   # ---------------------------------------------------------------------------------------
 #   major-tag:
 #     name: Move the major tag
+#     # The major tag follows releases only: a prerelease leaves it where it is.
+#     if: ${{ !github.event.release.prerelease }}
 #     runs-on: ubuntu-latest
 #     permissions:
 #       contents: write

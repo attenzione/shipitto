@@ -8,6 +8,8 @@ name: Publish
 
 on:
   release:
+    # A prerelease does not start this. To publish prereleases too, add `prereleased` to the
+    # types: the jobs below then treat one as the comments on them say.
     types: [released]
 
 permissions:
@@ -40,12 +42,16 @@ jobs:
 
       - run: node --test
 
-      - run: npm publish --provenance --access public
+      # A prerelease goes out under the dist-tag "next", so that "latest" stays the last release.
+      - run: npm publish --provenance --access public --tag "$DIST_TAG"
         env:
+          DIST_TAG: ${{ github.event.release.prerelease && 'next' || 'latest' }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   major-tag:
     name: Move the major tag
+    # The major tag follows releases only: a prerelease leaves it where it is.
+    if: ${{ !github.event.release.prerelease }}
     needs: npm
     runs-on: ubuntu-latest
     permissions:
