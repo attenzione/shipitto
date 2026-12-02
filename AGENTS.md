@@ -49,3 +49,9 @@ pnpm format:check
 
 None beyond what `shipitto release` writes. Publishing the GitHub Release starts
 `.github/workflows/publish.yml`, which publishes to npm and moves the `v1` tag.
+
+The first release is `1.0.0`. Name it as the version, `shipitto release 1.0.0`, and not as a bump
+level: from `0.0.0` every level gives a `0.x` version. The templates and the README call the
+reusable workflows as `@v1`, and the publish workflow moves the tag of the major it releases, so
+a `0.x` release would move `v0` and leave `@v1` pointing at nothing. `test/major-tag.test.js`
+fails when those references and the package's major disagree.

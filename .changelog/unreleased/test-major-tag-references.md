@@ -1,0 +1,2 @@
+- test: a test holds every `@v<major>` reference to the reusable workflows to one major, which is the package's own from 1.0.0 on
+  - `AGENTS.md` records that the first release is `1.0.0`: a `0.x` release would move the `v0` tag, and the `@v1` the templates call would not resolve
