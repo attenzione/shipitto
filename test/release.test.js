@@ -152,6 +152,53 @@ describe('release', () => {
     assert.equal(exists(cwd, '.changelog/unreleased/good.md'), true);
   });
 
+  it('prints what a release would write, and writes nothing, on a dry run', async () => {
+    const cwd = repo();
+    commit(cwd, { '.changelog/unreleased/one.md': '- feat: one\n  - detail\n' });
+    const dry = context(cwd);
+
+    assert.equal(await release(['minor', '--dry-run'], dry), 0);
+    assert.deepEqual(dry.out, ['1.3.0', '- feat: one']);
+    assert.equal(read(cwd, 'package.json'), PACKAGE);
+    assert.equal(read(cwd, 'CHANGELOG.md'), CHANGELOG);
+    assert.equal(exists(cwd, '.changelog/unreleased/one.md'), true);
+    assert.equal(exists(cwd, '.changelog/releases/1.3.0'), false);
+    assert.equal(run(cwd, ['status', '--porcelain']), '');
+
+    const real = context(cwd);
+    assert.equal(await release(['minor'], real), 0);
+    assert.deepEqual(real.out, dry.out);
+  });
+
+  it('makes every check on a dry run', async () => {
+    const cwd = repo({ '.changelog/unreleased/bad.md': '- nope\n' });
+
+    assert.equal(await release(['patch', '--dry-run'], context(cwd)), 1);
+  });
+
+  it('refuses a version below the current one', async () => {
+    const cwd = repo({ '.changelog/unreleased/one.md': '- feat: one\n' });
+
+    for (const version of ['0.0.1', '1.2.2', '1.2.3-rc.1']) {
+      const ctx = context(cwd);
+
+      assert.equal(await release([version], ctx), 1);
+      assert.deepEqual(ctx.err, [`Error: ${version} is below the current version 1.2.3.`]);
+    }
+
+    assert.equal(read(cwd, 'package.json'), PACKAGE);
+    assert.equal(read(cwd, 'CHANGELOG.md'), CHANGELOG);
+  });
+
+  it('accepts the version the files already hold, for a first release', async () => {
+    const cwd = repo({ '.changelog/unreleased/one.md': '- feat: one\n' });
+    const ctx = context(cwd);
+
+    assert.equal(await release(['1.2.3', '--date', '2026-01-01'], ctx), 0);
+    assert.equal(read(cwd, 'package.json'), PACKAGE);
+    assert.equal(read(cwd, 'CHANGELOG.md'), `${CHANGELOG}\n## [1.2.3] - 2026-01-01\n\n- feat: one\n`);
+  });
+
   it('refuses a version the changelog already has', async () => {
     const cwd = repo({ 'CHANGELOG.md': `${CHANGELOG}\n## [1.2.4] - 2026-01-01\n\n- feat: one\n` });
     const ctx = context(cwd);
