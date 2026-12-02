@@ -4,9 +4,9 @@ import { parseArgs } from 'node:util';
 
 import { hasSection, readChangelog, today, withSection, writeChangelog } from './changelog.js';
 import { loadConfig } from './config.js';
-import { RELEASES_DIR, UNRELEASED_DIR, topLevelBullets, unreleasedFragments } from './fragments.js';
+import { RELEASES_DIR, topLevelBullets, UNRELEASED_DIR, unreleasedFragments } from './fragments.js';
 import { fragmentProblems } from './validate.js';
-import { BUMPS, SEMVER, bump, currentVersion, writeVersion } from './versionfiles.js';
+import { bump, BUMPS, currentVersion, SEMVER, writeVersion } from './versionfiles.js';
 
 const USAGE = 'Usage: shipitto release <patch|minor|major|x.y.z> [--date <YYYY-MM-DD>]';
 
@@ -66,9 +66,8 @@ export default async function release(args, { cwd, stdout, stderr }) {
     return 1;
   }
 
-  const entries =
-    contents.map(topLevelBullets).filter(Boolean).join('\n') ||
-    `- chore: bump version to ${version} only, no changes`;
+  const entries = contents.map(topLevelBullets).filter(Boolean).join('\n')
+    || `- chore: bump version to ${version} only, no changes`;
 
   await writeVersion(cwd, config, version);
   await writeChangelog(cwd, withSection(changelog, version, date, entries));

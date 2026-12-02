@@ -3,7 +3,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { readChangelog, withSection, writeChangelog } from './changelog.js';
-import { RELEASES_DIR, compareBytes, isFragment, topLevelBullets } from './fragments.js';
+import { compareBytes, isFragment, RELEASES_DIR, topLevelBullets } from './fragments.js';
 import { SEMVER } from './versionfiles.js';
 
 const USAGE = 'Usage: shipitto section <version> --date <YYYY-MM-DD> [<fragment>...]';

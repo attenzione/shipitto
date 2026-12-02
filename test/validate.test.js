@@ -33,7 +33,10 @@ describe('validate', () => {
 
     assert.equal(code, 1);
     assert.equal(err.length, 3);
-    assert.match(err[0], /^bad\.md:1: Entry does not start with a type\. Expected one of build, chore, .*Got: "added a thing"$/);
+    assert.match(
+      err[0],
+      /^bad\.md:1: Entry does not start with a type\. Expected one of build, chore, .*Got: "added a thing"$/,
+    );
     assert.match(err[1], /^bad\.md:2: /);
     assert.match(err[2], /^bad\.md:3: /);
   });
@@ -46,7 +49,9 @@ describe('validate', () => {
   });
 
   it('fails anything at the left margin that is not an entry', async () => {
-    const { code, err } = await check({ 'prose.md': '# Heading\n\n- feat: add a thing\n* fix: wrong bullet\nSome prose.\n' });
+    const { code, err } = await check({
+      'prose.md': '# Heading\n\n- feat: add a thing\n* fix: wrong bullet\nSome prose.\n',
+    });
 
     assert.equal(code, 1);
     assert.deepEqual(
@@ -57,16 +62,20 @@ describe('validate', () => {
 
   it('fails a dependency list that is out of byte order', async () => {
     const { code, err } = await check({
-      'deps.md': '- chore: update dependencies (3)\n  - zeta (1.0.0 → 1.1.0)\n  - @scope/alpha (2.0.0)\n  - beta (1.0.0 → 2.0.0)\n',
+      'deps.md':
+        '- chore: update dependencies (3)\n  - zeta (1.0.0 → 1.1.0)\n  - @scope/alpha (2.0.0)\n  - beta (1.0.0 → 2.0.0)\n',
     });
 
     assert.equal(code, 1);
-    assert.deepEqual(err, ['deps.md:3: Dependency entries are not sorted by name: "@scope/alpha" should come before "zeta".']);
+    assert.deepEqual(err, [
+      'deps.md:3: Dependency entries are not sorted by name: "@scope/alpha" should come before "zeta".',
+    ]);
   });
 
   it('accepts a sorted dependency list', async () => {
     const { code } = await check({
-      'deps.md': '- chore: update dependencies (3)\n  - @scope/alpha (2.0.0)\n  - Upper (1.0.0 → 1.1.0)\n  - beta (1.0.0 → 2.0.0)\n',
+      'deps.md':
+        '- chore: update dependencies (3)\n  - @scope/alpha (2.0.0)\n  - Upper (1.0.0 → 1.1.0)\n  - beta (1.0.0 → 2.0.0)\n',
     });
 
     assert.equal(code, 0);
@@ -109,7 +118,11 @@ describe('validate', () => {
   describe('--base', () => {
     function branchRepo() {
       const cwd = makeRepo();
-      commit(cwd, { '.changelog/unreleased/.gitkeep': '', '.changelog/unreleased/old.md': '- nope\n', 'README.md': 'x\n' });
+      commit(cwd, {
+        '.changelog/unreleased/.gitkeep': '',
+        '.changelog/unreleased/old.md': '- nope\n',
+        'README.md': 'x\n',
+      });
       run(cwd, ['checkout', '--quiet', '-b', 'feat/thing']);
       return cwd;
     }

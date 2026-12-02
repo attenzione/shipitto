@@ -1,5 +1,24 @@
 version: 2
 updates:
+  # dprint and its plugins. Minor and patch updates come as one pull request. The cooldown keeps
+  # a release that pnpm still refuses as too new out of the lockfile.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Etc/UTC
+    cooldown:
+      default-days: 3
+    groups:
+      dependencies:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

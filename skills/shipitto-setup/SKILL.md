@@ -57,15 +57,15 @@ pnpm exec shipitto init
 
 `init` creates the files below and leaves any that exist as they are. Show the user its output.
 
-| File | Purpose |
-| --- | --- |
+| File                                             | Purpose                                                                  |
+| ------------------------------------------------ | ------------------------------------------------------------------------ |
 | `.changelog/unreleased/`, `.changelog/releases/` | The fragments waiting for a release, and those of each released version. |
-| `CHANGELOG.md` | The changelog's header and its `[Unreleased]` section. |
-| `.shipitto.json` | The configuration. |
-| `.github/workflows/changelog.yml` | Fails a pull request that adds no fragment. |
-| `.github/workflows/dependabot-fragment.yml` | Writes the fragment for each Dependabot pull request. |
-| `.github/workflows/publish.yml` | Commented-out examples of what to publish when a release is released. |
-| `.github/release.yml` | How GitHub groups pull requests in a release's description. |
+| `CHANGELOG.md`                                   | The changelog's header and its `[Unreleased]` section.                   |
+| `.shipitto.json`                                 | The configuration.                                                       |
+| `.github/workflows/changelog.yml`                | Fails a pull request that adds no fragment.                              |
+| `.github/workflows/dependabot-fragment.yml`      | Writes the fragment for each Dependabot pull request.                    |
+| `.github/workflows/publish.yml`                  | Commented-out examples of what to publish when a release is released.    |
+| `.github/release.yml`                            | How GitHub groups pull requests in a release's description.              |
 
 When `CHANGELOG.md` existed before, `init` did not touch it. Step 8 decides what happens to it.
 
@@ -80,11 +80,11 @@ git grep -n -F "<current version>" -- . ':!*lock*' ':!CHANGELOG.md' ':!.changelo
 
 Sort the hits into three groups, and ask the user to confirm them:
 
-| Group | Example | What to do |
-| --- | --- | --- |
-| A file a person edits | a `VERSION` file, a package manifest, an image label in a build file | Add it to `versionFiles`. |
+| Group                         | Example                                                                           | What to do                                                                                |
+| ----------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| A file a person edits         | a `VERSION` file, a package manifest, an image label in a build file              | Add it to `versionFiles`.                                                                 |
 | A file generated from another | a manifest composed from parts, a lockfile that records the package's own version | Leave it out, and write the command that regenerates it into the release steps of step 6. |
-| A coincidence | a dependency that happens to have the same version | Ignore it. |
+| A coincidence                 | a dependency that happens to have the same version                                | Ignore it.                                                                                |
 
 An entry of `versionFiles` is a path, or a path with a pattern. A bare path covers a `.json` file
 (its top-level `version` key) and a file that holds nothing but the version. Every other format
@@ -98,7 +98,10 @@ the first match.
     "VERSION",
     { "path": "Cargo.toml", "pattern": "^version = \"(.+)\"" },
     { "path": "example.gemspec", "pattern": "\\.version\\s*=\\s*\"(.+)\"" },
-    { "path": "Dockerfile", "pattern": "org\\.opencontainers\\.image\\.version=\"(.+)\"" }
+    {
+      "path": "Dockerfile",
+      "pattern": "org\\.opencontainers\\.image\\.version=\"(.+)\""
+    }
   ]
 }
 ```
@@ -110,11 +113,11 @@ finds nothing or whose version differs from the others.
 
 Ask the user, then write `pullRequests` to `.shipitto.json`:
 
-| Value | Meaning |
-| --- | --- |
-| `{ "draft": true }` | Work ships through pull requests, opened as drafts. This is the default. |
-| `{ "draft": false }` | Work ships through pull requests, opened ready for review. |
-| `false` | No pull requests: commits go straight to the default branch, and `release-it` commits, tags and publishes in one run. |
+| Value                | Meaning                                                                                                               |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `{ "draft": true }`  | Work ships through pull requests, opened as drafts. This is the default.                                              |
+| `{ "draft": false }` | Work ships through pull requests, opened ready for review.                                                            |
+| `false`              | No pull requests: commits go straight to the default branch, and `release-it` commits, tags and publishes in one run. |
 
 In a repository that uses pull requests, create the labels the skills and the workflows refer
 to, unless they exist. GitHub gives a new repository `bug`, `documentation` and `enhancement`;

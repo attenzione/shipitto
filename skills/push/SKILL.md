@@ -22,11 +22,11 @@ pnpm exec shipitto status         # says whether the repository uses pull reques
 
 ## Push
 
-| The checked-out branch | Pull requests | What to do |
-| --- | --- | --- |
-| Any branch but the default one | on or off | Push. |
-| The default branch | off (`"pullRequests": false`) | Push. |
-| The default branch | on | Ask first: this sends commits straight to the default branch. |
+| The checked-out branch         | Pull requests                 | What to do                                                    |
+| ------------------------------ | ----------------------------- | ------------------------------------------------------------- |
+| Any branch but the default one | on or off                     | Push.                                                         |
+| The default branch             | off (`"pullRequests": false`) | Push.                                                         |
+| The default branch             | on                            | Ask first: this sends commits straight to the default branch. |
 
 ```bash
 git push -u origin <branch>   # the first push of a branch

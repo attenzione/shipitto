@@ -4,7 +4,8 @@ import { describe, it } from 'node:test';
 import { compareVersions, hasSection, sectionLines, withSection } from '../src/changelog.js';
 import { CHANGELOG } from './helpers.js';
 
-const RELEASED = `${CHANGELOG}\n## [1.1.0] - 2026-02-02\n\n- feat: two\n- fix: three\n\n## [1.0.0] - 2026-01-01\n\n- feat: one\n`;
+const RELEASED =
+  `${CHANGELOG}\n## [1.1.0] - 2026-02-02\n\n- feat: two\n- fix: three\n\n## [1.0.0] - 2026-01-01\n\n- feat: one\n`;
 
 describe('compareVersions', () => {
   it('orders versions by number, not by text', () => {

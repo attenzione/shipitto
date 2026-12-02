@@ -8,8 +8,10 @@ writes (`templates/`) and two reusable GitHub workflows (`.github/workflows/chan
 
 - Run the tests with `node --test`. A test builds a throwaway git repository under the system's
   temporary folder (`test/helpers.js`).
-- The package has no dependencies, at run time or for development. Keep it that way: use Node's
-  own modules.
+- The package has no run-time dependencies. Keep it that way: use Node's own modules. Its only
+  development dependencies are dprint and its plugins.
+- Format with `pnpm format`, after a `pnpm install` that fetches dprint. `dprint.jsonc` holds the
+  settings; JavaScript prefers single quotes.
 - Run the CLI from the checkout as `node bin/shipitto.js <command>`. This repository cannot depend
   on itself, so where a skill says `pnpm exec shipitto`, use that form here.
 - `.claude/skills` links to `skills/`, so the skills in this repository are the ones an agent
@@ -39,6 +41,7 @@ This repository ships with its own skills.
 ```bash
 node --test
 node bin/shipitto.js validate
+pnpm format:check
 ```
 
 ### Release steps

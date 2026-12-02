@@ -16,7 +16,9 @@ function repo(files = {}) {
 describe('release', () => {
   it('bumps the version, writes the section and files the fragments', async () => {
     const cwd = repo();
-    commit(cwd, { '.changelog/unreleased/feat-first.md': '- feat: add the first thing\n  - a detail that stays behind\n' });
+    commit(cwd, {
+      '.changelog/unreleased/feat-first.md': '- feat: add the first thing\n  - a detail that stays behind\n',
+    });
     const ctx = context(cwd);
 
     assert.equal(await release(['minor'], ctx), 0);
@@ -37,7 +39,10 @@ describe('release', () => {
     commit(cwd, { '.changelog/unreleased/a-oldest.md': '- fix: oldest\n' });
     commit(cwd, { '.changelog/unreleased/z-middle.md': '- feat: middle\n- docs: middle too\n' });
     commit(cwd, { '.changelog/unreleased/m-newest.md': '- perf: newest\n' });
-    write(cwd, { '.changelog/unreleased/b-untracked.md': '- ci: b\n', '.changelog/unreleased/a-untracked.md': '- ci: a\n' });
+    write(cwd, {
+      '.changelog/unreleased/b-untracked.md': '- ci: b\n',
+      '.changelog/unreleased/a-untracked.md': '- ci: a\n',
+    });
     const ctx = context(cwd);
 
     assert.equal(await release(['patch'], ctx), 0);
@@ -148,6 +153,9 @@ describe('release', () => {
 
   it('fails without a changelog', async () => {
     const cwd = makeRepo({ 'package.json': PACKAGE }, { git: false });
-    await assert.rejects(release(['patch'], context(cwd)), /CHANGELOG\.md does not exist\. Run "shipitto init" first\./);
+    await assert.rejects(
+      release(['patch'], context(cwd)),
+      /CHANGELOG\.md does not exist\. Run "shipitto init" first\./,
+    );
   });
 });

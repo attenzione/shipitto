@@ -1,6 +1,6 @@
 ---
 name: changelog-fragment
-description: 'Write the changelog fragment for a change: a file under .changelog/unreleased/ holding typed entries (feat:, fix:, refactor:, …) that a release folds into CHANGELOG.md. Use when: adding the fragment a pull request or a direct commit needs, or restructuring an existing one. Covers the file name, the valid types, the breaking-change marker, and the one-headline-per-idea rule (fold fixes and refactors made in service of a change into sub-bullets; merge same-topic headlines under the higher-priority type). For a plain dependency bump use dependency-fragment. Trigger words: changelog fragment, changelog entry, unreleased fragment, add a changelog, write a fragment.'
+description: "Write the changelog fragment for a change: a file under .changelog/unreleased/ holding typed entries (feat:, fix:, refactor:, …) that a release folds into CHANGELOG.md. Use when: adding the fragment a pull request or a direct commit needs, or restructuring an existing one. Covers the file name, the valid types, the breaking-change marker, and the one-headline-per-idea rule (fold fixes and refactors made in service of a change into sub-bullets; merge same-topic headlines under the higher-priority type). For a plain dependency bump use dependency-fragment. Trigger words: changelog fragment, changelog entry, unreleased fragment, add a changelog, write a fragment."
 ---
 
 # Changelog fragment

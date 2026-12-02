@@ -34,7 +34,9 @@ function pullRequests(value) {
   if (value === false) return false;
 
   if (value && typeof value === 'object' && !Array.isArray(value)) {
-    if (value.draft !== undefined && typeof value.draft !== 'boolean') fail('pullRequests.draft must be true or false.');
+    if (value.draft !== undefined && typeof value.draft !== 'boolean') {
+      fail('pullRequests.draft must be true or false.');
+    }
     return { draft: value.draft ?? true };
   }
 
