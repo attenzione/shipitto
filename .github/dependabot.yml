@@ -1,9 +1,11 @@
 version: 2
 updates:
   # dprint and its plugins. Minor and patch updates come as one pull request. The cooldown keeps
-  # a release that pnpm still refuses as too new out of the lockfile.
+  # a release that pnpm still refuses as too new out of the lockfile. Without `increase`,
+  # Dependabot takes a package published on npm for a library and widens its ranges instead.
   - package-ecosystem: npm
     directory: /
+    versioning-strategy: increase
     schedule:
       interval: weekly
       day: monday

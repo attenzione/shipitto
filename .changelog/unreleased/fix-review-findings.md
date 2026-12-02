@@ -1,0 +1,3 @@
+- fix: `shipitto init` asks the remote for its default branch when `origin/HEAD` is not set, rather than taking the branch checked out
+  - it prints the branch it wrote into the Dependabot workflow, and where it found it
+  - a branch name that YAML would split, such as one with a comma, is quoted

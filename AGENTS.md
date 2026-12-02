@@ -41,6 +41,7 @@ This repository ships with its own skills.
 ```bash
 node --test
 node bin/shipitto.js validate
+pnpm install --frozen-lockfile
 pnpm format:check
 ```
 
