@@ -34,11 +34,17 @@ if (name === '--version' || name === '-v') {
   process.exit(0);
 }
 
+const HELP = ['--help', '-h'];
+
 const command = Object.hasOwn(COMMANDS, name ?? '') ? COMMANDS[name] : null;
 
-if (!command) {
+// `shipitto --help` or `shipitto <command> --help`. Only the first argument is read, so a branch
+// or a title further along that happens to be "-h" stays what the command takes it for.
+const wantsHelp = HELP.includes(name) || (command !== null && HELP.includes(args[0]));
+
+if (!command || wantsHelp) {
   console.error(USAGE);
-  process.exit(name === '--help' || name === '-h' ? 0 : 1);
+  process.exit(wantsHelp ? 0 : 1);
 }
 
 const context = {
