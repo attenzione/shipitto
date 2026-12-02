@@ -8,3 +8,21 @@ carrying its type as a prefix, and this project adheres to [Semantic Versioning]
 ## [Unreleased]
 
 _Incoming fragments: see [.changelog/unreleased/](.changelog/unreleased/)_
+
+## [1.0.0] - 2026-12-02
+
+- feat: the publish template's npm job publishes through npm's trusted publishing, with no token to store or renew (#15)
+- feat: prereleases are released as a train that the final version folds: `release minor --pre rc` starts one, `release pre` continues it and `release final` ends it (#13)
+- feat: a changelog entry ends with the number of the pull request that added its fragment, such as `(#12)`
+- feat: `shipitto release --dry-run` makes every check and prints the version and the entries a release would write, and writes nothing (#11)
+- fix: `shipitto release` refuses a version below the current one, where `release 0.0.1` on a `1.0.0` repository was accepted (#11)
+- feat: the fragment check fails a pull request whose title does not start with a type, since a squash merge makes the title the commit subject (#10)
+- fix: an entry wrapped onto indented lines reaches `CHANGELOG.md` whole, where a release kept its first line and dropped the rest (#9)
+- test: a test holds every `@v<major>` reference to the reusable workflows to one major, which is the package's own from 1.0.0 on (#8)
+- fix: `shipitto <command> --help` prints the usage and runs nothing, where `shipitto init --help` scaffolded the repository (#7)
+- feat: the Dependabot workflow takes an optional `token` secret to push the fragment with, so the pull request's checks run on the fragment commit (#5)
+- fix: `shipitto init` asks the remote for its default branch when `origin/HEAD` is not set, rather than taking the branch checked out (#4)
+- build: format the repository with dprint, single quotes preferred (#3)
+- fix: label a pull request by what the change does, so a repaired test suite gets `bug` and `ci` (#2)
+- test: read the CLI's output the same way under GitHub Actions as on a developer's machine, so the suite passes in CI (#1)
+- feat: ship code to GitHub with one CLI, eight agent skills and two reusable workflows
