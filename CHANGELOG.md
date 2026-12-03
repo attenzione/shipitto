@@ -9,6 +9,10 @@ carrying its type as a prefix, and this project adheres to [Semantic Versioning]
 
 _Incoming fragments: see [.changelog/unreleased/](.changelog/unreleased/)_
 
+## [1.1.1] - 2026-12-03
+
+- fix: the Dependabot workflow runs on `pull_request`, so a public repository needs no Actions policy for it (#20)
+
 ## [1.1.0] - 2026-12-03
 
 - feat: the setup skill offers to run the repository's workflows only on pull requests ready for review (#18)
