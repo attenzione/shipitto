@@ -110,7 +110,8 @@ Markdown survives the shell, and open the pull request against `<base>`:
 gh pr create --draft --base <base> --assignee @me --label "<labels>" --title "<title>" --body-file <file>
 ```
 
-- Drop `--draft` when `.shipitto.json` holds `"pullRequests": { "draft": false }`. A draft is
+- Drop `--draft` when the configuration, `.shipitto.json` or `.shipitto.jsonc`, holds
+  `"pullRequests": { "draft": false }`. A draft is
   marked ready by its author with `gh pr ready`.
 - Choose the labels by the [Labels](#labels) section. Drop `--label` only when none of them
   applies, which is rare.

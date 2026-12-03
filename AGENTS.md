@@ -1,17 +1,19 @@
 # shipitto
 
-A zero-dependency Node CLI (`bin/`, `src/`), agent skills (`skills/`), the files `shipitto init`
+A Node CLI (`bin/`, `src/`), agent skills (`skills/`), the files `shipitto init`
 writes (`templates/`) and two reusable GitHub workflows (`.github/workflows/changelog.yml`,
 `dependabot.yml`). [`README.md`](README.md) describes what each does for a repository that adopts it.
 
 ## Working here
 
-- Run the tests with `node --test`. A test builds a throwaway git repository under the system's
-  temporary folder (`test/helpers.js`).
-- The package has no run-time dependencies. Keep it that way: use Node's own modules. Its only
-  development dependencies are dprint and its plugins.
-- Format with `pnpm format`, after a `pnpm install` that fetches dprint. `dprint.jsonc` holds the
-  settings; JavaScript prefers single quotes.
+- Run `pnpm install`, then the tests with `node --test`. A test builds a throwaway git
+  repository under the system's temporary folder (`test/helpers.js`).
+- The package has one run-time dependency, strip-json-comments, which lets the config hold
+  comments and trailing commas. `loadConfig` imports it inside the function, so the commands that
+  read no config run from a checkout with no install, as this repository's own `changelog.yml` and
+  `dependabot.yml` run them. Everything else uses Node's own modules. The development
+  dependencies are dprint and its plugins.
+- Format with `pnpm format`. `dprint.jsonc` holds the settings; JavaScript prefers single quotes.
 - Run the CLI from the checkout as `node bin/shipitto.js <command>`. This repository cannot depend
   on itself, so where a skill says `pnpm exec shipitto`, use that form here.
 - `.claude/skills` links to `skills/`, so the skills in this repository are the ones an agent

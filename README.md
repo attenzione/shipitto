@@ -2,7 +2,7 @@
 
 shipitto (read it as "ship it to") takes a change from a working tree to a published GitHub
 Release: commit, push, pull request, changelog, version bump, tag and release. It is a
-zero-dependency CLI, eight agent skills that drive it, and two reusable GitHub workflows. It
+CLI, eight agent skills that drive it, and two reusable GitHub workflows. It
 names no programming language or framework, so one setup serves any repository.
 
 Every change adds a changelog fragment, a small file under `.changelog/unreleased/`. A release
@@ -116,7 +116,9 @@ is `v` and the version: `v1.1.2`.
 
 ## Configuration
 
-`.shipitto.json` sits in the repository's root. Every key is optional.
+The configuration sits in the repository's root, as `.shipitto.json` or `.shipitto.jsonc`. When
+both exist, every command that reads the configuration stops. Either name holds JSON that may
+carry `//` and `/* */` comments and trailing commas. Every key is optional.
 
 ```json
 {
@@ -319,8 +321,9 @@ after the merge, tags the version and publishes the GitHub Release. The release 
 `.github/workflows/publish.yml`, which publishes the package to npm and moves the `v1` tag that
 the reusable workflows are called by.
 
-Run the tests with `node --test`; they need no install. `pnpm install` fetches dprint, the one
-development tool, and `pnpm format` formats the repository with it.
+Run `pnpm install`, then the tests with `node --test`. The install fetches strip-json-comments,
+the one run-time dependency, and dprint, the one development tool. `pnpm format` formats the
+repository with dprint.
 
 ## License
 
