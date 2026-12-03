@@ -1,6 +1,6 @@
 {
   "name": "@attenzione/shipitto",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Ship it to GitHub: changelog fragments, version bumps, pull requests and releases for any repository, as a CLI, agent skills and reusable workflows.",
   "keywords": [
     "agent-skills",

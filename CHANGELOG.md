@@ -9,6 +9,11 @@ carrying its type as a prefix, and this project adheres to [Semantic Versioning]
 
 _Incoming fragments: see [.changelog/unreleased/](.changelog/unreleased/)_
 
+## [1.1.0] - 2026-12-03
+
+- feat: the setup skill offers to run the repository's workflows only on pull requests ready for review (#18)
+- feat: read the config as JSONC, from `.shipitto.json` or `.shipitto.jsonc` (#17)
+
 ## [1.0.0] - 2026-12-02
 
 - feat: the publish template's npm job publishes through npm's trusted publishing, with no token to store or renew (#15)
