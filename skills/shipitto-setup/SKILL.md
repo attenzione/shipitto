@@ -185,6 +185,25 @@ files found in step 3.
   line. Offer to switch that rule off for `.changelog/`, in the way the linter supports.
 - When the repository has a formatter, run it on `CHANGELOG.md` and the scaffolded files once,
   and say what it changed.
+- In a repository that uses pull requests, look at its other workflows that run on
+  `pull_request`. Each runs on every push to a draft. Offer to make them wait until the pull
+  request is ready, as shipitto's changelog workflow does: add `ready_for_review` to the
+  trigger's types, and give each job an `if:` that skips a draft. `ready_for_review` is not one
+  of the default types, so a workflow that only gets the `if:` never runs when the draft is
+  marked ready. Change no workflow without a yes.
+
+  ```yaml
+  on:
+    pull_request:
+      types: [opened, ready_for_review, reopened, synchronize]
+
+  jobs:
+    test:
+      if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+  ```
+
+  The `event_name` test keeps the job running for the workflow's other triggers, such as a push
+  to the default branch.
 - Open `.github/workflows/publish.yml` with the user. Every line is commented out. Ask whether
   to uncomment one of its example jobs now: publish to npm, push a Docker image, attach build
   output to the release, or move a major tag. The npm job publishes through npm's trusted
