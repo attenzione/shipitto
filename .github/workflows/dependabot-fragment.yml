@@ -1,10 +1,14 @@
 name: Dependabot fragment
 
-# Runs this repository's own Dependabot workflow from the base branch, which in turn runs the
-# checked-out CLI rather than a published version.
+# Runs this repository's own Dependabot workflow, which in turn runs the checked-out CLI rather
+# than a published version.
+#
+# The trigger is `pull_request`: GitHub blocks `pull_request_target` on public repositories unless
+# an Actions policy allows it. A run Dependabot starts gets a read-only token, and `permissions`
+# below raises it so that the run can push the fragment to Dependabot's branch.
 
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     # `@dependabot recreate` force-pushes over the fragment commit, so it has to be added again.
     types: [opened, reopened, synchronize]

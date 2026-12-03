@@ -1,10 +1,11 @@
 name: Dependabot
 
 # Reusable: writes and commits the changelog fragment for a Dependabot pull request. Call it from
-# a `pull_request_target` workflow, so the run can push to Dependabot's branch:
+# a `pull_request` workflow that grants `contents: write`. The run pushes to Dependabot's branch,
+# and a run Dependabot starts gets a read-only token unless the caller raises it.
 #
 #   on:
-#     pull_request_target:
+#     pull_request:
 #       branches: [main]
 #       # `@dependabot recreate` force-pushes over the fragment commit, so it has to be added again.
 #       types: [opened, reopened, synchronize]
