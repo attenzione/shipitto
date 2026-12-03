@@ -1,0 +1,1 @@
+- feat: the setup skill offers to run the repository's workflows only on pull requests ready for review
