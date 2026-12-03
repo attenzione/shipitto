@@ -252,7 +252,7 @@ Write and commit the fragment for each Dependabot pull request:
 
 ```yaml
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [opened, reopened, synchronize]
 
@@ -265,6 +265,10 @@ jobs:
     secrets:
       token: ${{ secrets.CHANGELOG_TOKEN }}
 ```
+
+The trigger is `pull_request`, which needs no Actions policy. GitHub blocks `pull_request_target`
+on public repositories unless a policy allows it. A run that Dependabot starts gets a read-only
+`GITHUB_TOKEN`, and the `permissions` block raises it so that the run can push the fragment.
 
 The `token` secret is optional. GitHub starts no workflow for a push made with the default
 `GITHUB_TOKEN`, so without it no check runs on the fragment commit, and a pull request whose

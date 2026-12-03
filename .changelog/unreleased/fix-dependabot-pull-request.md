@@ -1,0 +1,3 @@
+- fix: the Dependabot workflow runs on `pull_request`, so a public repository needs no Actions policy for it
+  - GitHub now blocks `pull_request_target` on public repositories by default, and the run failed to start.
+  - A repository set up before this changes the trigger in its `.github/workflows/dependabot-fragment.yml` to `pull_request`. The reusable workflow takes either.
