@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { CHANGELOG_FILE } from './changelog.js';
-import { CONFIG_FILE } from './config.js';
+import { CONFIG_FILE, CONFIG_FILES } from './config.js';
 import { git, RELEASES_DIR, UNRELEASED_DIR } from './fragments.js';
 
 const TEMPLATES = fileURLToPath(new URL('../templates/', import.meta.url));
@@ -82,9 +82,11 @@ export default async function init(args, { cwd, stdout }) {
 
   for (const [file, template] of FILES) {
     const target = path.join(cwd, file);
+    // The config counts as there under either of its names.
+    const present = (file === CONFIG_FILE ? CONFIG_FILES : [file]).find((name) => existsSync(path.join(cwd, name)));
 
-    if (existsSync(target)) {
-      stdout(`exists   ${file}`);
+    if (present) {
+      stdout(`exists   ${present}`);
       continue;
     }
 

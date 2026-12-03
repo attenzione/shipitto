@@ -4,8 +4,8 @@ import { describe, it } from 'node:test';
 import { loadConfig } from '../src/config.js';
 import { makeRepo } from './helpers.js';
 
-function config(content) {
-  return loadConfig(makeRepo(content === undefined ? {} : { '.shipitto.json': content }, { git: false }));
+function config(content, name = '.shipitto.json') {
+  return loadConfig(makeRepo(content === undefined ? {} : { [name]: content }, { git: false }));
 }
 
 describe('loadConfig', () => {
@@ -33,6 +33,46 @@ describe('loadConfig', () => {
     assert.deepEqual((await config('{"pullRequests": {}}')).pullRequests, { draft: true });
     assert.deepEqual((await config('{"pullRequests": {"draft": false}}')).pullRequests, { draft: false });
     assert.equal((await config('{"pullRequests": false}')).pullRequests, false);
+  });
+
+  it('reads comments and trailing commas', async () => {
+    const content = [
+      '{',
+      '  // The files a release writes the version to.',
+      '  "versionFiles": [',
+      '    "VERSION",',
+      '    { "path": "a//b", "pattern": "x /* y */ (.+),]" }, /* a',
+      '    block comment */',
+      '  ],',
+      '  "pullRequests": { "draft": false, },',
+      '}',
+    ].join('\n');
+
+    assert.deepEqual(await config(content), {
+      pullRequests: { draft: false },
+      versionFiles: [{ path: 'VERSION' }, { path: 'a//b', pattern: 'x /* y */ (.+),]' }],
+    });
+  });
+
+  it('reads .shipitto.jsonc', async () => {
+    assert.deepEqual(await config('{\n  // No pull requests.\n  "pullRequests": false,\n}\n', '.shipitto.jsonc'), {
+      pullRequests: false,
+      versionFiles: [{ path: 'package.json' }],
+    });
+  });
+
+  it('refuses both names at once', async () => {
+    const cwd = makeRepo({ '.shipitto.json': '{}', '.shipitto.jsonc': '{}' }, { git: false });
+
+    await assert.rejects(loadConfig(cwd), /^Error: \.shipitto\.json and \.shipitto\.jsonc both exist: keep one\.$/);
+  });
+
+  it('names the file it read in an error', async () => {
+    await assert.rejects(config('{', '.shipitto.jsonc'), /^Error: \.shipitto\.jsonc: /);
+    await assert.rejects(
+      config('{"pullRequests": "no"}', '.shipitto.jsonc'),
+      /^Error: \.shipitto\.jsonc: pullRequests must be/,
+    );
   });
 
   it('rejects what it cannot read', async () => {

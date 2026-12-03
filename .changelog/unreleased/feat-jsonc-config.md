@@ -1,0 +1,5 @@
+- feat: read the config as JSONC, from `.shipitto.json` or `.shipitto.jsonc`
+  - Either name may carry `//` and `/* */` comments and trailing commas.
+  - When both exist, every command that reads the config stops and asks to keep one.
+  - `init` writes no `.shipitto.json` when a `.shipitto.jsonc` is there.
+  - The config is read with strip-json-comments, the package's one run-time dependency.

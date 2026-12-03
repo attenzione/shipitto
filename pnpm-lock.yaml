@@ -184,6 +184,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      strip-json-comments:
+        specifier: ^5.1.0
+        version: 5.1.0
     devDependencies:
       '@dprint/json':
         specifier: ^0.26.0
@@ -325,6 +329,10 @@ packages:
     resolution: {integrity: sha512-Jpx4KHQnpRkLtHCitwdX/IcHgIQPTIxa8oIWJa+33nLQY2E8scjkSaj1rhqw5dV87uqolfJz6pqSGZy4dQCaPg==}
     hasBin: true
 
+  strip-json-comments@5.1.0:
+    resolution: {integrity: sha512-ErcwpJBYr8EfX/Br7JauOIGXoRE92w0hVtuS9j92UFgbATxA+WRSIZksSUDzEeItfWB/0QCEprTZT55RSINUHQ==}
+    engines: {node: '>=22'}
+
 snapshots:
 
   '@dprint/android-arm64@0.66.0':
@@ -413,3 +421,5 @@ snapshots:
       '@dprint/linux-x64-musl': 0.66.0
       '@dprint/win32-arm64': 0.66.0
       '@dprint/win32-x64': 0.66.0
+
+  strip-json-comments@5.1.0: {}

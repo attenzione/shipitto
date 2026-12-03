@@ -57,6 +57,16 @@ describe('init', () => {
     );
   });
 
+  it('takes .shipitto.jsonc for the config', async () => {
+    const cwd = makeRepo({ '.shipitto.jsonc': '{ "pullRequests": false, }\n' });
+    const ctx = context(cwd);
+
+    await init([], ctx);
+    assert.ok(ctx.out.includes('exists   .shipitto.jsonc'));
+    assert.equal(exists(cwd, '.shipitto.json'), false);
+    assert.equal(read(cwd, '.shipitto.jsonc'), '{ "pullRequests": false, }\n');
+  });
+
   it('refuses an argument and writes nothing', async () => {
     for (const args of [['--force'], ['docs']]) {
       const cwd = makeRepo({}, { git: false });

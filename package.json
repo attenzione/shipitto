@@ -1,7 +1,7 @@
 {
   "name": "@attenzione/shipitto",
   "version": "1.0.0",
-  "description": "Ship it to GitHub: changelog fragments, version bumps, pull requests and releases for any repository, as a zero-dependency CLI, agent skills and reusable workflows.",
+  "description": "Ship it to GitHub: changelog fragments, version bumps, pull requests and releases for any repository, as a CLI, agent skills and reusable workflows.",
   "keywords": [
     "agent-skills",
     "changelog",
@@ -46,6 +46,9 @@
     "format": "dprint fmt",
     "format:check": "dprint check",
     "test": "node --test"
+  },
+  "dependencies": {
+    "strip-json-comments": "^5.1.0"
   },
   "devDependencies": {
     "@dprint/json": "^0.26.0",

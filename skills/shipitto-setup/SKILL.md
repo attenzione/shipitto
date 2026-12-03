@@ -81,7 +81,7 @@ in both the Dependabot secrets and the Actions secrets.
 
 ## 3. Find the version files
 
-shipitto bumps `package.json` unless `.shipitto.json` lists other files. Look for every other
+shipitto bumps `package.json` unless the configuration lists other files. Look for every other
 file that carries the version:
 
 ```bash
@@ -121,7 +121,8 @@ finds nothing or whose version differs from the others.
 
 ## 4. Choose how the repository ships
 
-Ask the user, then write `pullRequests` to `.shipitto.json`:
+Ask the user, then write `pullRequests` to the configuration: `.shipitto.json`, or
+`.shipitto.jsonc` when the repository keeps that one instead:
 
 | Value                | Meaning                                                                                                               |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------- |
