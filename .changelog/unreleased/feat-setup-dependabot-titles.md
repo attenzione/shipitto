@@ -1,0 +1,3 @@
+- feat: the setup skill checks the Dependabot configuration and offers the `commit-message` setting that gives its pull requests typed titles
+  - It asks whether the titles are `chore` or `build`.
+  - The README no longer says Dependabot writes typed titles without the setting.

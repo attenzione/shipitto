@@ -68,7 +68,8 @@ pnpm skills add ./node_modules/@attenzione/shipitto/skills/pull-request
 ```
 
 Then run the `shipitto-setup` skill. It finds the files that carry the version, asks how the
-repository ships, creates the labels, and can rebuild the changelog from git history.
+repository ships, creates the labels, checks that Dependabot gives its pull requests typed titles,
+and can rebuild the changelog from git history.
 
 ## Changelog fragments
 
@@ -244,9 +245,19 @@ jobs:
     uses: attenzione/shipitto/.github/workflows/changelog.yml@v1
 ```
 
-Dependabot's pull requests are checked too. It writes typed titles in a repository whose commits
-are typed, and `commit-message: { prefix: chore, include: scope }` in `.github/dependabot.yml`
-makes that certain.
+Dependabot's pull requests are checked too. A title passes only when the entry under `updates` in
+`.github/dependabot.yml` that opened it sets a `commit-message` whose `prefix` is a type, `chore`
+or `build` as the repository prefers:
+
+```yaml
+commit-message:
+  prefix: chore
+  include: scope
+```
+
+Without it, Dependabot picks a style from the repository's recent commits. It has written
+`Bump …` and `Build(deps): Bump …`, and the check fails both. The `shipitto-setup` skill reads the
+file, asks which type to use and offers to add the setting.
 
 Write and commit the fragment for each Dependabot pull request:
 

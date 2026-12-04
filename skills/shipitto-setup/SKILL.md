@@ -1,6 +1,6 @@
 ---
 name: shipitto-setup
-description: 'Set a repository up for shipitto: scaffold .changelog/, CHANGELOG.md, .shipitto.json and the workflows, find the files that carry the version, choose whether the repository ships through pull requests, create the labels, and optionally rebuild the changelog and its fragments from git history. Use when: adopting shipitto in a repository, or the user says "set up shipitto", "init shipitto", "adopt shipitto" or "rebuild the changelog from history". Trigger words: shipitto setup, set up shipitto, init shipitto, adopt shipitto, changelog setup, rebuild changelog, backfill changelog.'
+description: 'Set a repository up for shipitto: scaffold .changelog/, CHANGELOG.md, .shipitto.json and the workflows, find the files that carry the version, choose whether the repository ships through pull requests, create the labels, check that Dependabot gives its pull requests typed titles, and optionally rebuild the changelog and its fragments from git history. Use when: adopting shipitto in a repository, or the user says "set up shipitto", "init shipitto", "adopt shipitto" or "rebuild the changelog from history". Trigger words: shipitto setup, set up shipitto, init shipitto, adopt shipitto, changelog setup, rebuild changelog, backfill changelog.'
 ---
 
 # shipitto setup
@@ -181,6 +181,40 @@ files found in step 3.
 
 ## 7. Fit the repository's own tooling
 
+- Read `.github/dependabot.yml` when the repository has one. The changelog workflow checks
+  Dependabot's pull requests too, and a title passes only when the entry under `updates` that
+  opened it sets a `commit-message` whose `prefix` gives a typed title. Without one, Dependabot
+  picks a style from the repository's recent commits. It has written `Bump …` and
+  `Build(deps): Bump …`, and the workflow fails both. Ask the user which type the titles carry:
+
+  | `prefix` | Title                 |
+  | -------- | --------------------- |
+  | `chore`  | `chore(deps): bump …` |
+  | `build`  | `build(deps): bump …` |
+
+  The fragment the Dependabot workflow writes starts with `chore:` under either, so the answer
+  changes the title and the commit subject only. Offer to add the block below, with the type the
+  user chose, to every entry that has no `commit-message`, and to correct a `prefix` or a
+  `prefix-development` that gives an untyped title. Leave an entry whose titles are typed already
+  as it is, whichever type it uses. Change nothing without a yes.
+
+  ```yaml
+  updates:
+    - package-ecosystem: <as the entry has it>
+      commit-message:
+        prefix: <chore or build>
+        include: scope
+  ```
+
+  Check a prefix with `pnpm exec shipitto title`, which fails for a title that has no type:
+
+  ```bash
+  pnpm exec shipitto title "<prefix>(deps): bump example from 1.0.0 to 1.0.1"
+  ```
+
+  Dependabot reads the file from the default branch, so the setting takes effect once it is
+  merged. For a pull request that is open already, edit the title to start with a type. The edit
+  runs the workflow again.
 - When the repository lints Markdown, a fragment fails a rule that wants a heading on the first
   line. Offer to switch that rule off for `.changelog/`, in the way the linter supports.
 - When the repository has a formatter, run it on `CHANGELOG.md` and the scaffolded files once,
