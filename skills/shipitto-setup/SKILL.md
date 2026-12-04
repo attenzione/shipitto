@@ -126,11 +126,12 @@ finds nothing or whose version differs from the others.
 Ask the user, then write `pullRequests` to the configuration: `.shipitto.json`, or
 `.shipitto.jsonc` when the repository keeps that one instead:
 
-| Value                | Meaning                                                                                                               |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `{ "draft": true }`  | Work ships through pull requests, opened as drafts. This is the default.                                              |
-| `{ "draft": false }` | Work ships through pull requests, opened ready for review.                                                            |
-| `false`              | No pull requests: commits go straight to the default branch, and `release-it` commits, tags and publishes in one run. |
+| Value                   | Meaning                                                                                                               |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `{ "draft": true }`     | Work ships through pull requests, opened as drafts. This is the default.                                              |
+| `{ "draft": false }`    | Work ships through pull requests, opened ready for review.                                                            |
+| `false`                 | No pull requests: commits go straight to the default branch, and `release-it` commits, tags and publishes in one run. |
+| `{ "releases": false }` | Work ships through pull requests, and `release-it` commits to the default branch, tags and publishes in one run.      |
 
 In a repository that uses pull requests, create the labels the skills and the workflows refer
 to, unless they exist. GitHub gives a new repository `bug`, `documentation` and `enhancement`;

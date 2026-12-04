@@ -1,21 +1,21 @@
 ---
 name: release-it
-description: 'Release a new version: ask for the version bump, write the version files and CHANGELOG.md from the unreleased changelog fragments, open the release pull request, and, once it is merged, tag v<version> and publish the GitHub Release. Use when: the user says "release", "release it", "cut a release", "ship a version" or "finish the release", or asks to bump the version or tag a release. In a repository without pull requests it commits, tags and publishes in one run. Trigger words: release, release it, cut a release, new version, version bump, bump version, tag release, publish release, finish the release.'
+description: 'Release a new version: ask for the version bump, write the version files and CHANGELOG.md from the unreleased changelog fragments, open the release pull request, and, once it is merged, tag v<version> and publish the GitHub Release. Use when: the user says "release", "release it", "cut a release", "ship a version" or "finish the release", or asks to bump the version or tag a release. In a repository without pull requests, or one that releases straight to the default branch, it commits, tags and publishes in one run. Trigger words: release, release it, cut a release, new version, version bump, bump version, tag release, publish release, finish the release.'
 ---
 
 # Release it
 
 A release turns the unreleased changelog fragments into a version: the version files and
 `CHANGELOG.md` change in one commit, the tag `v<version>` marks it, and a GitHub Release
-publishes it. In a repository that uses pull requests the release takes two runs of this skill,
-with the merge of the release pull request between them.
+publishes it. In a repository that releases through pull requests the release takes two runs of
+this skill, with the merge of the release pull request between them.
 
 ## Decide which run this is
 
 ```bash
 git fetch origin --tags
 gh repo view --json defaultBranchRef -q .defaultBranchRef.name   # the default branch, below <default>
-pnpm exec shipitto status                                        # the version, and whether pull requests are used
+pnpm exec shipitto status                                        # the version, and how work and releases ship
 gh pr list --state open --json number,url,headRefName -q '.[] | select(.headRefName | startswith("release/"))'
 gh pr list --state merged --limit 20 --json number,url,headRefName,mergeCommit -q '.[] | select(.headRefName | startswith("release/"))'
 ```
@@ -24,7 +24,7 @@ Take the first row that fits:
 
 | Situation                                                                                                                     | Run                                                             |
 | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `status` reports pull requests as off                                                                                         | [Release without pull requests](#release-without-pull-requests) |
+| `status` reports pull requests as off, or releases that ship straight to the default branch                                   | [Release without pull requests](#release-without-pull-requests) |
 | A pull request from a `release/` branch is open                                                                               | Report its URL and stop. Merging it is the user's step.         |
 | The newest merged `release/<version>` pull request names the version `status` prints, and the tag `v<version>` does not exist | [Finish](#finish-tag-and-publish)                               |
 | Anything else                                                                                                                 | [Start](#start-open-the-release-pull-request)                   |
@@ -173,7 +173,8 @@ Give the release's URL, and list the workflow runs it started: `gh run list --li
 
 ## Release without pull requests
 
-With `"pullRequests": false` the release is one run:
+With `"pullRequests": false`, or `"releases": false` inside `pullRequests`, the release is one
+run. The second keeps pull requests for the work and commits only the release to `<default>`:
 
 1. Do steps 1 to 5 of Start.
 2. Commit on `<default>`: `git add <the release's files>`, then
@@ -194,9 +195,14 @@ With `"pullRequests": false` the release is one run:
    gh release create v<version> --verify-tag --title "v<version>" --notes-file <entries file> --generate-notes
    ```
 
-   GitHub's generated description lists pull requests only, and this repository has few or
-   none. The entries file holds the output of `pnpm exec shipitto notes <version>`. Add
-   `--prerelease` for a prerelease.
+   The entries file holds the output of `pnpm exec shipitto notes <version>`. GitHub's generated
+   description lists pull requests only, so a repository without them gets little from it. Add
+   `--prerelease` for a prerelease, and `--notes-start-tag` for a final version that follows
+   prereleases, as step 4 of Finish describes.
+
+A default branch whose rules refuse a direct push rejects the push in step 4. Report it and stop:
+the release commit is still only local, and no tag exists. Do not work around the rule. The user
+either allows the push or sets `"releases"` back to `true` and releases through a pull request.
 
 ## Rules
 

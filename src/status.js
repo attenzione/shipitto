@@ -37,7 +37,8 @@ export async function readStatus(cwd) {
 
 function pullRequestsLine(pullRequests) {
   if (!pullRequests) return 'off, work ships straight to the default branch';
-  return pullRequests.draft ? 'on, opened as drafts' : 'on, opened ready for review';
+  const opened = pullRequests.draft ? 'on, opened as drafts' : 'on, opened ready for review';
+  return pullRequests.releases ? opened : `${opened}; releases ship straight to the default branch`;
 }
 
 // What a release would start from: the version, the unreleased entries and the candidate versions.

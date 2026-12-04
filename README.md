@@ -159,6 +159,11 @@ The files a release writes the new version to. The default is `package.json` alo
 | absent, `true` or `{ "draft": true }` | Work ships through pull requests, opened as drafts.                                                                       |
 | `{ "draft": false }`                  | Work ships through pull requests, opened ready for review.                                                                |
 | `false`                               | No pull requests: commits go straight to the default branch, and a release is committed, tagged and published in one run. |
+| `{ "releases": false }`               | Work ships through pull requests, and a release is committed to the default branch, tagged and published in one run.      |
+
+`draft` and `releases` combine, as in `{ "draft": false, "releases": false }`. Each defaults to
+`true`. A release straight to the default branch fails where the branch's rules refuse a direct
+push.
 
 ## CLI
 
