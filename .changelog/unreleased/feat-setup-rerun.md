@@ -1,0 +1,2 @@
+- feat: the setup skill, run again, checks a repository's setup against the installed shipitto and offers each update
+  - `shipitto init` says when every file exists, and points at the skill.

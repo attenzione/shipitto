@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { loadConfig } from '../src/config.js';
-import init from '../src/init.js';
+import init, { SET_UP } from '../src/init.js';
 import release from '../src/release.js';
 import { commit, context, exists, makeRepo, read, run, write } from './helpers.js';
 
@@ -48,13 +48,11 @@ describe('init', () => {
     assert.equal(read(cwd, 'CHANGELOG.md'), '# Mine\n');
     assert.equal(read(cwd, '.shipitto.json'), '{"pullRequests": false}\n');
     assert.ok(ctx.out.includes('exists   CHANGELOG.md'));
+    assert.equal(ctx.out.includes(SET_UP), false);
 
     const again = context(cwd);
     await init([], again);
-    assert.deepEqual(
-      again.out,
-      FILES.map((file) => `exists   ${file}`),
-    );
+    assert.deepEqual(again.out, [...FILES.map((file) => `exists   ${file}`), SET_UP]);
   });
 
   it('takes .shipitto.jsonc for the config', async () => {
