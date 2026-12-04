@@ -80,6 +80,9 @@ After:
   its readers are technical. Keep it readable; it is not a summary of the diff.
 - One idea per bullet. A bullet that joins several changes with semicolons has sub-bullets
   waiting in it.
+- A headline does not enumerate. When it would list specifics after a colon or in a comma
+  series, end the headline at the outcome and give each item its own sub-bullet, or leave the
+  items out.
 - Describe what the change does now, not the path the work took.
 
 ## Validate
@@ -99,4 +102,5 @@ When the repository formats or lints Markdown, run that check on the fragment to
 - The file is under `.changelog/unreleased/` and named for the branch.
 - Every top-level bullet starts with a valid type, and a breaking change carries `!`.
 - Work done in service of a change sits in sub-bullets, and same-topic headlines are merged.
+- No headline lists its specifics inline; they are sub-bullets or omitted.
 - `shipitto validate` reports nothing.

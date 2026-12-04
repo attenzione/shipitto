@@ -1,0 +1,1 @@
+- docs: the changelog-fragment skill says a headline lists no specifics inline
