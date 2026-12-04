@@ -79,6 +79,11 @@ upgrade. The `skills` CLI copies them instead, so after an upgrade add each one 
 
 ## 2. Scaffold
 
+**On a rerun**, first check which files of the table below are missing, and name them to the
+user: the repository may have deleted one on purpose, such as `publish.yml`, or
+`dependabot-fragment.yml` where no Dependabot runs. Run `init` only on a yes. It creates every
+missing file, so delete again each one the user declined, before step 9 commits it.
+
 ```bash
 pnpm exec shipitto init
 ```
@@ -87,11 +92,6 @@ pnpm exec shipitto init
 Its `branch` line names the branch written into `.github/workflows/dependabot-fragment.yml` and
 where it came from. When it says `checked out`, no remote named a default: confirm the branch with
 the user, and correct `branches:` in that file when it is not the default.
-
-**On a rerun**, check which files of the table are missing before running `init`, and name them
-to the user: the repository may have deleted one on purpose, such as `publish.yml`, or
-`dependabot-fragment.yml` where no Dependabot runs. Run `init` only on a yes. It creates every
-missing file, so delete again each one the user declined, before step 9 commits it.
 
 | File                                             | Purpose                                                                  |
 | ------------------------------------------------ | ------------------------------------------------------------------------ |
@@ -139,6 +139,12 @@ the organization's shared with the repository; report it when it is in only one:
 ```bash
 gh secret list
 gh secret list --app dependabot
+```
+
+A repository an organization owns can take the token from the organization's secrets instead.
+Look there only when `gh repo view --json isInOrganization -q .isInOrganization` prints `true`:
+
+```bash
 gh secret list --org <owner>
 gh secret list --org <owner> --app dependabot
 ```
