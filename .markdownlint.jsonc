@@ -1,0 +1,8 @@
+{
+  // A config file replaces the VS Code extension's defaults, which turn line length off.
+  // Prose wraps near 100 columns, but tables run longer.
+  "MD013": false,
+  // CHANGELOG.md (Keep a Changelog) repeats "### Changed" etc. under each version.
+  // Only flag duplicate headings that share a parent.
+  "MD024": { "siblings_only": true }
+}
