@@ -11,7 +11,10 @@ settings on GitHub, or rewrites a file that exists, asks the user first.
 ## Run it again
 
 The skill runs again in a repository that adopted shipitto before, typically after an upgrade.
-`shipitto init` then prints `setup    every file exists`. Go through every step all the same:
+Such a repository has `.shipitto.json` or `.shipitto.jsonc`. `shipitto init` prints
+`setup    every file exists` when it created nothing, but a file missing from the repository, or a
+template new in the installed version, keeps that line away: take it as a hint, and the
+configuration file as the sign. Go through every step all the same:
 each one checks what the repository has instead of creating it, shows the user what differs from
 what this version of the skill describes, and changes nothing without a yes. A step's
 **On a rerun** note says what to check where it differs from the first run.
@@ -57,9 +60,11 @@ records them in `skills-lock.json`:
 pnpm skills add ./node_modules/@attenzione/shipitto/skills/<name>
 ```
 
-Skip this step when the package and the skills are already in place.
+On a first run, skip this step when the package and the skills are already in place.
 
-**On a rerun**, compare the version pinned in `package.json` with the latest one:
+**On a rerun**, install what the lockfile pins when `node_modules` is missing, as in a fresh
+clone: the later steps read the installed package. Then compare the version pinned in
+`package.json` with the latest one:
 
 ```bash
 pnpm view @attenzione/shipitto version
@@ -68,7 +73,9 @@ pnpm view @attenzione/shipitto version
 When a newer one exists, offer the upgrade with `--save-exact` and the new version. After an
 upgrade, read this skill again from the upgraded package before going on: its steps may have
 changed. Check that the skills are linked: approved in `pnpm-workspace.yaml`, or listed in
-`skills-lock.json`.
+`skills-lock.json`. The skills pnpm links point into the installed package and follow the
+upgrade. The `skills` CLI copies them instead, so after an upgrade add each one that
+`skills-lock.json` lists again, as above, or the agent goes on running the old version's skills.
 
 ## 2. Scaffold
 
@@ -80,6 +87,11 @@ pnpm exec shipitto init
 Its `branch` line names the branch written into `.github/workflows/dependabot-fragment.yml` and
 where it came from. When it says `checked out`, no remote named a default: confirm the branch with
 the user, and correct `branches:` in that file when it is not the default.
+
+**On a rerun**, check which files of the table are missing before running `init`, and name them
+to the user: the repository may have deleted one on purpose, such as `publish.yml`, or
+`dependabot-fragment.yml` where no Dependabot runs. Run `init` only on a yes. It creates every
+missing file, so delete again each one the user declined, before step 9 commits it.
 
 | File                                             | Purpose                                                                  |
 | ------------------------------------------------ | ------------------------------------------------------------------------ |
@@ -111,19 +123,29 @@ git diff --no-index node_modules/@attenzione/shipitto/templates/workflows/depend
 git diff --no-index node_modules/@attenzione/shipitto/templates/release.yml .github/release.yml
 ```
 
+`git diff --no-index` exits 1 when the files differ, and 0 when they match: an exit of 1 with a
+diff is a result, not a failure.
+
 In the templates, `SHIPITTO_DEFAULT_BRANCH` stands for the default branch. Explain each
 difference to the user, and offer to take the template's version of what it changed while
 keeping what the repository added on purpose, such as an extra trigger or a category. Check that
-the `@v<major>` in each `uses:` is the major of the installed version. Leave `publish.yml` and
-`CHANGELOG.md` out of the comparison: the repository owns them.
+the `@v<major>` in each `uses: attenzione/shipitto/…` is the major of the installed version; a
+`uses:` of any other action keeps its own version. Leave `publish.yml` and `CHANGELOG.md` out of
+the comparison: the repository owns them.
 
-Check the token too. `CHANGELOG_TOKEN` has to be in both sets of secrets; report it when it is
-in only one:
+Check the token too. `CHANGELOG_TOKEN` has to be in both sets of secrets, the repository's own or
+the organization's shared with the repository; report it when it is in only one:
 
 ```bash
 gh secret list
 gh secret list --app dependabot
+gh secret list --org <owner>
+gh secret list --org <owner> --app dependabot
 ```
+
+An organization secret counts only when its visibility includes the repository. Listing the
+organization's secrets needs an organization admin: when `gh` refuses, ask the user instead of
+reporting the token missing.
 
 ## 3. Find the version files
 
@@ -192,7 +214,7 @@ gh label create ci --description "Continuous integration and workflows" --color 
 
 **On a rerun**, show the user the current `pullRequests` value and the table above, and ask
 whether it still fits: a value the table lists may be new since the repository adopted shipitto.
-Check the labels with `gh label list`.
+Check the labels with `gh label list --limit 1000`: without `--limit`, it lists 30.
 
 ## 5. Check the merge settings
 
@@ -382,7 +404,9 @@ Commit the setup through the repository's own way of shipping: the `pull-request
 - build: adopt shipitto for changelog fragments, pull requests and releases
 ```
 
-**On a rerun**, a run that changed nothing has nothing to ship. Otherwise the fragment is:
+**On a rerun**, ship only when a file changed. A run that changed only settings on GitHub, such
+as the labels or the merge settings, has nothing to ship. Otherwise the fragment is, with the
+installed version of shipitto:
 
 ```markdown
 - build: update the shipitto setup to <version>
