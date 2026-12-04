@@ -1,0 +1,1 @@
+- chore: markdownlint configs at the root and in `.changelog/`: no line-length rule, duplicate headings flagged only among siblings, and fragments may start without a heading
