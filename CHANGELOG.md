@@ -9,6 +9,15 @@ carrying its type as a prefix, and this project adheres to [Semantic Versioning]
 
 _Incoming fragments: see [.changelog/unreleased/](.changelog/unreleased/)_
 
+## [1.2.0] - 2026-12-04
+
+- feat: the setup skill, run again, checks a repository's setup against the installed shipitto and offers each update (#27)
+- feat: a release can skip the release pull request, with `"releases": false` in `pullRequests` (#26)
+- docs: the changelog-fragment skill says a headline lists no specifics inline (#25)
+- fix: the Dependabot workflow's fragment commit is signed, so a default branch that requires signed commits accepts the pull request (#24)
+- chore: markdownlint configs at the root and in `.changelog/`: no line-length rule, duplicate headings flagged only among siblings, and fragments may start without a heading (#23)
+- feat: the setup skill checks the Dependabot configuration and offers the `commit-message` setting that gives its pull requests typed titles (#22)
+
 ## [1.1.1] - 2026-12-03
 
 - fix: the Dependabot workflow runs on `pull_request`, so a public repository needs no Actions policy for it (#20)
