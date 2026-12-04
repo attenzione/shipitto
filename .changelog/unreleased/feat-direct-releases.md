@@ -1,0 +1,3 @@
+- feat: a release can skip the release pull request, with `"releases": false` in `pullRequests`
+  - The `release-it` skill then commits, tags and publishes in one run.
+  - `shipitto status` reports the setting.

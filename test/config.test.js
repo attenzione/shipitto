@@ -11,7 +11,7 @@ function config(content, name = '.shipitto.json') {
 describe('loadConfig', () => {
   it('defaults to package.json and draft pull requests', async () => {
     assert.deepEqual(await config(), {
-      pullRequests: { draft: true },
+      pullRequests: { draft: true, releases: true },
       versionFiles: [{ path: 'package.json' }],
     });
   });
@@ -29,10 +29,25 @@ describe('loadConfig', () => {
   });
 
   it('reads the three forms of pullRequests', async () => {
-    assert.deepEqual((await config('{"pullRequests": true}')).pullRequests, { draft: true });
-    assert.deepEqual((await config('{"pullRequests": {}}')).pullRequests, { draft: true });
-    assert.deepEqual((await config('{"pullRequests": {"draft": false}}')).pullRequests, { draft: false });
+    assert.deepEqual((await config('{"pullRequests": true}')).pullRequests, { draft: true, releases: true });
+    assert.deepEqual((await config('{"pullRequests": {}}')).pullRequests, { draft: true, releases: true });
+    assert.deepEqual((await config('{"pullRequests": {"draft": false}}')).pullRequests, {
+      draft: false,
+      releases: true,
+    });
+    assert.deepEqual((await config('{"pullRequests": {"releases": false}}')).pullRequests, {
+      draft: true,
+      releases: false,
+    });
     assert.equal((await config('{"pullRequests": false}')).pullRequests, false);
+  });
+
+  it('refuses a pullRequests setting that is not a boolean', async () => {
+    await assert.rejects(config('{"pullRequests": {"draft": "no"}}'), /pullRequests\.draft must be true or false\.$/);
+    await assert.rejects(
+      config('{"pullRequests": {"releases": "direct"}}'),
+      /pullRequests\.releases must be true or false\.$/,
+    );
   });
 
   it('reads comments and trailing commas', async () => {
@@ -49,7 +64,7 @@ describe('loadConfig', () => {
     ].join('\n');
 
     assert.deepEqual(await config(content), {
-      pullRequests: { draft: false },
+      pullRequests: { draft: false, releases: true },
       versionFiles: [{ path: 'VERSION' }, { path: 'a//b', pattern: 'x /* y */ (.+),]' }],
     });
   });

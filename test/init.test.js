@@ -35,7 +35,7 @@ describe('init', () => {
     );
     assert.match(read(cwd, 'CHANGELOG.md'), /^# Changelog\n[\s\S]*\n## \[Unreleased\]\n/);
     assert.deepEqual(await loadConfig(cwd), {
-      pullRequests: { draft: true },
+      pullRequests: { draft: true, releases: true },
       versionFiles: [{ path: 'package.json' }],
     });
   });

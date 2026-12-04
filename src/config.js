@@ -32,19 +32,22 @@ function versionFiles(value) {
   return value.map(versionFile);
 }
 
-// `false` for a repository that ships without pull requests, otherwise `{ draft }`.
+// `false` for a repository that ships without pull requests, otherwise `{ draft, releases }`.
+// `releases: false` keeps pull requests for the work and releases straight to the default branch.
 function pullRequests(value) {
-  if (value === undefined || value === true) return { draft: true };
+  if (value === undefined || value === true) return { draft: true, releases: true };
   if (value === false) return false;
 
   if (value && typeof value === 'object' && !Array.isArray(value)) {
-    if (value.draft !== undefined && typeof value.draft !== 'boolean') {
-      fail('pullRequests.draft must be true or false.');
+    for (const key of ['draft', 'releases']) {
+      if (value[key] !== undefined && typeof value[key] !== 'boolean') {
+        fail(`pullRequests.${key} must be true or false.`);
+      }
     }
-    return { draft: value.draft ?? true };
+    return { draft: value.draft ?? true, releases: value.releases ?? true };
   }
 
-  return fail('pullRequests must be true, false, or an object such as { "draft": false }.');
+  return fail('pullRequests must be true, false, or an object such as { "draft": false, "releases": false }.');
 }
 
 function settings(raw) {

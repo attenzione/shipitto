@@ -219,6 +219,18 @@ describe('status', () => {
     assert.match(ctx.out[0], /\nPull requests: off, work ships straight to the default branch\n/);
     assert.match(ctx.out[0], /\nUnreleased: nothing\n/);
   });
+
+  it('reports releases that ship straight to the default branch', async () => {
+    const cwd = repo('1.2.3', { '.shipitto.json': '{"pullRequests": {"releases": false}}\n' });
+    const ctx = context(cwd);
+
+    assert.deepEqual((await json(cwd)).pullRequests, { draft: true, releases: false });
+    await status([], ctx);
+    assert.match(
+      ctx.out[0],
+      /\nPull requests: on, opened as drafts; releases ship straight to the default branch\n/,
+    );
+  });
 });
 
 describe('title', () => {
