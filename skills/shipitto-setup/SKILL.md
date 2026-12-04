@@ -1,12 +1,25 @@
 ---
 name: shipitto-setup
-description: 'Set a repository up for shipitto: scaffold .changelog/, CHANGELOG.md, .shipitto.json and the workflows, find the files that carry the version, choose whether the repository ships through pull requests, create the labels, check that Dependabot gives its pull requests typed titles, and optionally rebuild the changelog and its fragments from git history. Use when: adopting shipitto in a repository, or the user says "set up shipitto", "init shipitto", "adopt shipitto" or "rebuild the changelog from history". Trigger words: shipitto setup, set up shipitto, init shipitto, adopt shipitto, changelog setup, rebuild changelog, backfill changelog.'
+description: 'Set a repository up for shipitto: scaffold .changelog/, CHANGELOG.md, .shipitto.json and the workflows, find the files that carry the version, choose whether the repository ships through pull requests, create the labels, check that Dependabot gives its pull requests typed titles, and optionally rebuild the changelog and its fragments from git history. Run again, it checks a repository that adopted shipitto before against the installed version and offers each update. Use when: adopting shipitto in a repository, checking or updating its setup after an upgrade, or the user says "set up shipitto", "init shipitto", "adopt shipitto", "check the shipitto setup" or "rebuild the changelog from history". Trigger words: shipitto setup, set up shipitto, init shipitto, adopt shipitto, check shipitto setup, rerun shipitto setup, update shipitto setup, changelog setup, rebuild changelog, backfill changelog.'
 ---
 
 # shipitto setup
 
 Prepare a repository for the other shipitto skills. Each step that changes the repository's
 settings on GitHub, or rewrites a file that exists, asks the user first.
+
+## Run it again
+
+The skill runs again in a repository that adopted shipitto before, typically after an upgrade.
+Such a repository has `.shipitto.json` or `.shipitto.jsonc`. `shipitto init` prints
+`setup    every file exists` when it created nothing, but a file missing from the repository, or a
+template new in the installed version, keeps that line away: take it as a hint, and the
+configuration file as the sign. Go through every step all the same:
+each one checks what the repository has instead of creating it, shows the user what differs from
+what this version of the skill describes, and changes nothing without a yes. A step's
+**On a rerun** note says what to check where it differs from the first run.
+
+End with a report, one line per step: ok, changed, or declined with what was left as it is.
 
 ## 1. Install
 
@@ -47,9 +60,29 @@ records them in `skills-lock.json`:
 pnpm skills add ./node_modules/@attenzione/shipitto/skills/<name>
 ```
 
-Skip this step when the package and the skills are already in place.
+On a first run, skip this step when the package and the skills are already in place.
+
+**On a rerun**, install what the lockfile pins when `node_modules` is missing, as in a fresh
+clone: the later steps read the installed package. Then compare the version pinned in
+`package.json` with the latest one:
+
+```bash
+pnpm view @attenzione/shipitto version
+```
+
+When a newer one exists, offer the upgrade with `--save-exact` and the new version. After an
+upgrade, read this skill again from the upgraded package before going on: its steps may have
+changed. Check that the skills are linked: approved in `pnpm-workspace.yaml`, or listed in
+`skills-lock.json`. The skills pnpm links point into the installed package and follow the
+upgrade. The `skills` CLI copies them instead, so after an upgrade add each one that
+`skills-lock.json` lists again, as above, or the agent goes on running the old version's skills.
 
 ## 2. Scaffold
+
+**On a rerun**, first check which files of the table below are missing, and name them to the
+user: the repository may have deleted one on purpose, such as `publish.yml`, or
+`dependabot-fragment.yml` where no Dependabot runs. Run `init` only on a yes. It creates every
+missing file, so delete again each one the user declined, before step 9 commits it.
 
 ```bash
 pnpm exec shipitto init
@@ -80,6 +113,45 @@ commit, and a required check then blocks the merge. Tell the user, and point the
 section of shipitto's README. Only they can create the token: a fine-grained personal access token
 limited to the repository, with Contents read and write, stored in both the Dependabot secrets and
 the Actions secrets.
+
+**On a rerun**, compare the workflows `init` left alone with the templates of the installed
+version, which may have changed since the repository adopted shipitto:
+
+```bash
+git diff --no-index node_modules/@attenzione/shipitto/templates/workflows/changelog.yml .github/workflows/changelog.yml
+git diff --no-index node_modules/@attenzione/shipitto/templates/workflows/dependabot-fragment.yml .github/workflows/dependabot-fragment.yml
+git diff --no-index node_modules/@attenzione/shipitto/templates/release.yml .github/release.yml
+```
+
+`git diff --no-index` exits 1 when the files differ, and 0 when they match: an exit of 1 with a
+diff is a result, not a failure.
+
+In the templates, `SHIPITTO_DEFAULT_BRANCH` stands for the default branch. Explain each
+difference to the user, and offer to take the template's version of what it changed while
+keeping what the repository added on purpose, such as an extra trigger or a category. Check that
+the `@v<major>` in each `uses: attenzione/shipitto/…` is the major of the installed version; a
+`uses:` of any other action keeps its own version. Leave `publish.yml` and `CHANGELOG.md` out of
+the comparison: the repository owns them.
+
+Check the token too. `CHANGELOG_TOKEN` has to be in both sets of secrets, the repository's own or
+the organization's shared with the repository; report it when it is in only one:
+
+```bash
+gh secret list
+gh secret list --app dependabot
+```
+
+A repository an organization owns can take the token from the organization's secrets instead.
+Look there only when `gh repo view --json isInOrganization -q .isInOrganization` prints `true`:
+
+```bash
+gh secret list --org <owner>
+gh secret list --org <owner> --app dependabot
+```
+
+An organization secret counts only when its visibility includes the repository. Listing the
+organization's secrets needs an organization admin: when `gh` refuses, ask the user instead of
+reporting the token missing.
 
 ## 3. Find the version files
 
@@ -121,6 +193,9 @@ the first match.
 Check the result: `pnpm exec shipitto status` prints the version, or names the file whose pattern
 finds nothing or whose version differs from the others.
 
+**On a rerun**, run `status`, and the search above as well: it finds a file that started to carry
+the version after the repository adopted shipitto.
+
 ## 4. Choose how the repository ships
 
 Ask the user, then write `pullRequests` to the configuration: `.shipitto.json`, or
@@ -142,6 +217,10 @@ gh label create release --description "Release pull request" --color 0E8A16
 gh label create no-changelog --description "Needs no changelog fragment" --color EDEDED
 gh label create ci --description "Continuous integration and workflows" --color 1D76DB
 ```
+
+**On a rerun**, show the user the current `pullRequests` value and the table above, and ask
+whether it still fits: a value the table lists may be new since the repository adopted shipitto.
+Check the labels with `gh label list --limit 1000`: without `--limit`, it lists 30.
 
 ## 5. Check the merge settings
 
@@ -181,6 +260,9 @@ This repository ships with [shipitto](https://github.com/attenzione/shipitto).
 
 Fill the two placeholders from what the repository does: its CI workflow, and the generated
 files found in step 3.
+
+**On a rerun**, compare the section the file has with the one above, and its checks and release
+steps with what the CI workflow and step 3 give now. Offer to correct what differs.
 
 ## 7. Fit the repository's own tooling
 
@@ -254,6 +336,9 @@ files found in step 3.
 Ask whether to rebuild the changelog and its fragments from the repository's history. The
 rebuild replaces `CHANGELOG.md`, so the answer is the user's. Skip to step 9 on a no.
 
+**On a rerun**, when `.changelog/releases/` holds a version, the changelog is shipitto's already:
+skip this step unless the user asks for the rebuild.
+
 ### Find the releases
 
 A release is a semver tag (`git tag --list --sort=version:refname`, with or without a `v`). In a
@@ -323,4 +408,12 @@ Commit the setup through the repository's own way of shipping: the `pull-request
 
 ```markdown
 - build: adopt shipitto for changelog fragments, pull requests and releases
+```
+
+**On a rerun**, ship only when a file changed. A run that changed only settings on GitHub, such
+as the labels or the merge settings, has nothing to ship. Otherwise the fragment is, with the
+installed version of shipitto:
+
+```markdown
+- build: update the shipitto setup to <version>
 ```

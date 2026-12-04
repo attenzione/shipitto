@@ -37,6 +37,9 @@ The Dependabot workflow runs for pull requests against the default branch. `init
 where it came from: `branch   main (from origin/HEAD)`. When it says `checked out`, check that
 this is the default branch.
 
+In a repository where every file exists, `init` says so and points at the `shipitto-setup`
+skill, which checks them against the installed version.
+
 ### Install the skills
 
 The package ships its [skills](#skills) in its `skills/` folder. After `pnpm add`, pnpm reports
@@ -70,6 +73,9 @@ pnpm skills add ./node_modules/@attenzione/shipitto/skills/pull-request
 Then run the `shipitto-setup` skill. It finds the files that carry the version, asks how the
 repository ships, creates the labels, checks that Dependabot gives its pull requests typed titles,
 and can rebuild the changelog from git history.
+
+Run the skill again after upgrading shipitto. It compares the workflows with the new templates,
+checks each setting it would have made, and offers every update before making it.
 
 ## Changelog fragments
 
@@ -171,7 +177,7 @@ Run a command as `pnpm exec shipitto <command>`.
 
 | Command                                                                                                    | Does                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shipitto init`                                                                                            | Scaffolds the repository, as [Install](#install) lists. Never overwrites a file.                                                                                                                                                                                                                                                                                                                                       |
+| `shipitto init`                                                                                            | Scaffolds the repository, as [Install](#install) lists. Never overwrites a file; when every file exists, points at the setup skill.                                                                                                                                                                                                                                                                                    |
 | `shipitto fragment [--branch <name>]`                                                                      | Prints where the fragment of the current branch, or the named one, belongs.                                                                                                                                                                                                                                                                                                                                            |
 | `shipitto validate [<file>...] [--base <ref>]`                                                             | Checks the given fragments, or every unreleased one. With `--base`, checks the fragments the branch adds since it left `<ref>`, and fails when it adds none. Exits 1 on any problem. Under GitHub Actions the problems are annotations.                                                                                                                                                                                |
 | `shipitto title <text>`                                                                                    | Checks that a pull request title or a commit subject starts with a type, as an entry does. Exits 1 when it does not. Under GitHub Actions the problem is an annotation.                                                                                                                                                                                                                                                |
@@ -221,7 +227,7 @@ The skills follow the [agent skills](https://agentskills.io) format and call the
 | `changelog-fragment`  | Writes a fragment, one headline per idea.                                                                                                                                                                                     |
 | `dependency-fragment` | Writes the fragment for a dependency bump.                                                                                                                                                                                    |
 | `release-it`          | Asks for the bump, writes the release and opens the release pull request. Run again after the merge, it tags `v<version>` and publishes the GitHub Release, whose description GitHub generates from the merged pull requests. |
-| `shipitto-setup`      | Sets a repository up, and can rebuild its changelog and fragments from git history.                                                                                                                                           |
+| `shipitto-setup`      | Sets a repository up, and can rebuild its changelog and fragments from git history. Run again, checks the setup against the installed version.                                                                                |
 
 The skills read two things from the repository's `AGENTS.md` or `CLAUDE.md`: the checks to run
 before a pull request, and the release steps beyond the version files and `CHANGELOG.md`.

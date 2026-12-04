@@ -72,6 +72,10 @@ function yamlScalar(name) {
   return /^[A-Za-z][\w./-]*$/.test(name) ? name : JSON.stringify(name);
 }
 
+// What `init` prints when every file exists: the repository was set up before, and only the setup
+// skill checks those files against the version installed.
+export const SET_UP = 'setup    every file exists. Run the shipitto-setup skill to check them against this version.';
+
 // Scaffolds a repository for shipitto. A file that exists is left as it is. The default branch is
 // looked up only for a template that names it, so a rerun asks no remote.
 export default async function init(args, { cwd, stdout }) {
@@ -79,6 +83,7 @@ export default async function init(args, { cwd, stdout }) {
   parseArgs({ args, options: {} });
 
   let branch;
+  let created = 0;
 
   for (const [file, template] of FILES) {
     const target = path.join(cwd, file);
@@ -101,9 +106,12 @@ export default async function init(args, { cwd, stdout }) {
 
     await mkdir(path.dirname(target), { recursive: true });
     await writeFile(target, content);
+    created++;
     stdout(`created  ${file}`);
     if (namesBranch) stdout(`branch   ${branch.name} (${branch.source})`);
   }
+
+  if (created === 0) stdout(SET_UP);
 
   return 0;
 }
