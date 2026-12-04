@@ -4,7 +4,7 @@ name: Dependabot fragment
 #
 # The trigger is `pull_request`: GitHub blocks `pull_request_target` on public repositories unless
 # an Actions policy allows it. A run Dependabot starts gets a read-only token, and `permissions`
-# below raises it so that the run can push the fragment to Dependabot's branch.
+# below raises it so that the run can commit the fragment to Dependabot's branch.
 
 on:
   pull_request:
@@ -18,7 +18,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: read
-    # Optional. A push made with this token, unlike one made with GITHUB_TOKEN, runs the pull
+    # Optional. A commit made with this token, unlike one made with GITHUB_TOKEN, runs the pull
     # request's checks on the fragment commit. Store it in the Dependabot and the Actions secrets.
     secrets:
       token: ${{ secrets.CHANGELOG_TOKEN }}

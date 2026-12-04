@@ -1,0 +1,2 @@
+- fix: the Dependabot workflow's fragment commit is signed, so a default branch that requires signed commits accepts the pull request
+  - The new composite action `.github/actions/signed-commit` creates the commit through GitHub's API instead of committing and pushing with git on the runner.

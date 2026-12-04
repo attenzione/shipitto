@@ -1,8 +1,10 @@
 # shipitto
 
 A Node CLI (`bin/`, `src/`), agent skills (`skills/`), the files `shipitto init`
-writes (`templates/`) and two reusable GitHub workflows (`.github/workflows/changelog.yml`,
-`dependabot.yml`). [`README.md`](README.md) describes what each does for a repository that adopts it.
+writes (`templates/`), two reusable GitHub workflows (`.github/workflows/changelog.yml`,
+`dependabot.yml`) and the composite action the Dependabot workflow commits with
+(`.github/actions/signed-commit`). [`README.md`](README.md) describes what each does for a
+repository that adopts it.
 
 ## Working here
 
@@ -18,6 +20,10 @@ writes (`templates/`) and two reusable GitHub workflows (`.github/workflows/chan
   on itself, so where a skill says `pnpm exec shipitto`, use that form here.
 - `.claude/skills` links to `skills/`, so the skills in this repository are the ones an agent
   session here runs.
+- A reusable workflow resolves `./` against the repository that calls it, so `dependabot.yml`
+  calls `.github/actions/signed-commit` as
+  `attenzione/shipitto/.github/actions/signed-commit@v1`. A change to the action reaches this
+  repository's own Dependabot runs only once a release moves `v1`.
 
 ## Rules for the content
 

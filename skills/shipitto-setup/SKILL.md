@@ -72,12 +72,14 @@ the user, and correct `branches:` in that file when it is not the default.
 
 When `CHANGELOG.md` existed before, `init` did not touch it. Step 8 decides what happens to it.
 
-The Dependabot workflow pushes each fragment with the `CHANGELOG_TOKEN` secret when the repository
-has one, and with `GITHUB_TOKEN` otherwise. A push made with `GITHUB_TOKEN` starts no workflow, so
-no check runs on the fragment commit, and a required check then blocks the merge. Tell the user,
-and point them at the token section of shipitto's README. Only they can create the token: a
-fine-grained personal access token limited to the repository, with Contents read and write, stored
-in both the Dependabot secrets and the Actions secrets.
+The Dependabot workflow commits each fragment through GitHub's API, and GitHub signs such a commit
+made with `GITHUB_TOKEN`, so a default branch that requires signed commits accepts it. The
+workflow uses the `CHANGELOG_TOKEN` secret when the repository has one, and `GITHUB_TOKEN`
+otherwise. A commit made with `GITHUB_TOKEN` starts no workflow, so no check runs on the fragment
+commit, and a required check then blocks the merge. Tell the user, and point them at the token
+section of shipitto's README. Only they can create the token: a fine-grained personal access token
+limited to the repository, with Contents read and write, stored in both the Dependabot secrets and
+the Actions secrets.
 
 ## 3. Find the version files
 
