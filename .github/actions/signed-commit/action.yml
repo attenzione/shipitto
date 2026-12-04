@@ -1,0 +1,68 @@
+name: Signed commit
+description: Commits files to a branch through GitHub's API, which signs the commit, instead of with git on the runner, which cannot.
+
+# GitHub signs an API commit made with GITHUB_TOKEN, so a branch whose rules require signed commits
+# accepts it. GitHub documents that signing for a bot or a GitHub App, not for a personal token.
+#
+# The commit's parent is the commit checked out. When the branch has moved since the checkout, the
+# call fails rather than build on a head it did not read.
+
+inputs:
+  token:
+    description: The token to commit with. A commit made with GITHUB_TOKEN starts no workflow; one made with a personal access token does.
+    required: true
+  branch:
+    description: The branch to commit to. Its head has to be the commit checked out.
+    required: true
+  files:
+    description: The files to add or update, one path per line, relative to the repository's root.
+    required: true
+  message:
+    description: The commit message's headline.
+    required: true
+
+outputs:
+  url:
+    description: The URL of the commit.
+    value: ${{ steps.commit.outputs.url }}
+
+runs:
+  using: composite
+  steps:
+    - id: commit
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        GH_ENTERPRISE_TOKEN: ${{ inputs.token }}
+        BRANCH: ${{ inputs.branch }}
+        FILES: ${{ inputs.files }}
+        MESSAGE: ${{ inputs.message }}
+        REPOSITORY: ${{ github.repository }}
+      run: |
+        # gh reads GH_TOKEN for github.com and GH_ENTERPRISE_TOKEN for GitHub Enterprise Server.
+        export GH_HOST="${GITHUB_SERVER_URL#https://}"
+        HEAD_OID=$(git rev-parse HEAD)
+        ADDITIONS='[]'
+        while IFS= read -r FILE; do
+          [[ -n "$FILE" ]] || continue
+          CONTENTS=$(base64 -w0 "$FILE")
+          ADDITIONS=$(jq -c --arg path "$FILE" --arg contents "$CONTENTS" \
+            '. + [{path: $path, contents: $contents}]' <<< "$ADDITIONS")
+        done <<< "$FILES"
+        URL=$(jq -n \
+          --arg repository "$REPOSITORY" \
+          --arg branch "$BRANCH" \
+          --arg head "$HEAD_OID" \
+          --arg message "$MESSAGE" \
+          --argjson additions "$ADDITIONS" \
+          '{
+            query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { url } } }",
+            variables: {input: {
+              branch: {repositoryNameWithOwner: $repository, branchName: $branch},
+              expectedHeadOid: $head,
+              message: {headline: $message},
+              fileChanges: {additions: $additions}
+            }}
+          }' | gh api graphql --input - --jq '.data.createCommitOnBranch.commit.url')
+        echo "Committed $URL"
+        echo "url=$URL" >> "$GITHUB_OUTPUT"

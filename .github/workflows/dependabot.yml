@@ -1,8 +1,13 @@
 name: Dependabot
 
 # Reusable: writes and commits the changelog fragment for a Dependabot pull request. Call it from
-# a `pull_request` workflow that grants `contents: write`. The run pushes to Dependabot's branch,
+# a `pull_request` workflow that grants `contents: write`. The run commits to Dependabot's branch,
 # and a run Dependabot starts gets a read-only token unless the caller raises it.
+#
+# The commit is made through GitHub's API rather than with git, by `.github/actions/signed-commit`
+# in this repository. GitHub signs an API commit made with GITHUB_TOKEN, so a default branch whose
+# rules require signed commits accepts the pull request. GitHub documents that signing for a bot
+# or a GitHub App, not for a personal token.
 #
 #   on:
 #     pull_request:
@@ -18,11 +23,12 @@ name: Dependabot
 #       secrets:
 #         token: ${{ secrets.CHANGELOG_TOKEN }}
 #
-# GitHub starts no workflow for a push made with GITHUB_TOKEN, so without `token` no check runs on
+# GitHub starts no workflow for a commit made with GITHUB_TOKEN, so without `token` no check runs on
 # the fragment commit, and a pull request whose checks are required cannot merge. A fine-grained
-# personal access token, limited to the repository with Contents read and write, makes the push
+# personal access token, limited to the repository with Contents read and write, makes the commit
 # start them. A run that Dependabot starts reads Dependabot secrets and a run a maintainer starts
-# reads Actions secrets, so store it in both. Without it, the fragment is pushed with GITHUB_TOKEN.
+# reads Actions secrets, so store it in both. Without it, the fragment is committed with
+# GITHUB_TOKEN.
 #
 # The CLI version is the one the pull request's package.json pins, and Node is the one it declares
 # there. In shipitto itself, which cannot depend on itself, the checked-out CLI runs instead.
@@ -44,7 +50,7 @@ on:
         default: package.json
     secrets:
       token:
-        description: A token to push the fragment with, so that the push starts the pull request's workflows. Without it, the fragment is pushed with GITHUB_TOKEN and no check runs on it.
+        description: A token to commit the fragment with, so that the commit starts the pull request's workflows. Without it, the fragment is committed with GITHUB_TOKEN and no check runs on it.
         required: false
 
 jobs:
@@ -57,12 +63,10 @@ jobs:
       contents: write
       pull-requests: read
     steps:
-      # The push below uses the token checked out with: with `token`, it starts the PR's checks.
       - name: Checkout PR branch
         uses: actions/checkout@v7
         with:
           ref: ${{ github.head_ref }}
-          token: ${{ secrets.token || secrets.GITHUB_TOKEN }}
 
       # fetch-metadata may refuse a PR that already carries our commit, so skip before calling it.
       - name: Check for an existing fragment
@@ -116,13 +120,13 @@ jobs:
             jq -r '[.[] | if .prevVersion then "\(.dependencyName) (\(.prevVersion) → \(.newVersion))" else "\(.dependencyName) (\(.newVersion))" end] | join(",")')
           $SHIPITTO dependabot "$BRANCH" "$TITLE" "$PACKAGES"
 
-      - name: Commit and push fragment
+      # .github/actions/signed-commit commits through GitHub's API, so GitHub signs the commit. With
+      # `token`, the commit starts the PR's checks.
+      - name: Commit fragment
         if: steps.generate.outputs.created == 'true'
-        env:
-          FRAGMENT: ${{ steps.generate.outputs.path }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add "$FRAGMENT"
-          git commit -m "chore: add changelog fragment for dependabot PR"
-          git push
+        uses: attenzione/shipitto/.github/actions/signed-commit@v1
+        with:
+          token: ${{ secrets.token || secrets.GITHUB_TOKEN }}
+          branch: ${{ github.head_ref }}
+          files: ${{ steps.generate.outputs.path }}
+          message: "chore: add changelog fragment for dependabot PR"

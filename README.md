@@ -279,16 +279,22 @@ jobs:
 
 The trigger is `pull_request`, which needs no Actions policy. GitHub blocks `pull_request_target`
 on public repositories unless a policy allows it. A run that Dependabot starts gets a read-only
-`GITHUB_TOKEN`, and the `permissions` block raises it so that the run can push the fragment.
+`GITHUB_TOKEN`, and the `permissions` block raises it so that the run can commit the fragment.
 
-The `token` secret is optional. GitHub starts no workflow for a push made with the default
+The workflow creates the fragment commit through GitHub's API rather than with git on the runner.
+GitHub signs an API commit made with `GITHUB_TOKEN`, so a default branch whose rules require
+signed commits accepts the pull request.
+
+The `token` secret is optional. GitHub starts no workflow for a commit made with the default
 `GITHUB_TOKEN`, so without it no check runs on the fragment commit, and a pull request whose
 checks are required cannot merge. Create a fine-grained personal access token limited to the
 repository, with Contents read and write, and store it as `CHANGELOG_TOKEN` in both the Dependabot
 secrets and the Actions secrets: a run that Dependabot starts reads only the first, and a run that
 a maintainer starts by reopening the pull request reads only the second. The workflow `init`
-writes already passes it. Without the secret, the fragment is pushed with `GITHUB_TOKEN`, as
-before.
+writes already passes it. Without the secret, the fragment is committed with `GITHUB_TOKEN`. With
+it, the commit is authored by the token's owner, and GitHub documents automatic signing only for
+API commits made as a bot or a GitHub App. Where a rule requires signed commits, check that the
+first fragment commit made with the token shows as Verified.
 
 Both take these inputs:
 

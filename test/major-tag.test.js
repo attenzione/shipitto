@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
 // Where another repository is told how to call the reusable workflows: the files `init` writes,
-// the README, and the header of each reusable workflow.
+// the README, and the header of each reusable workflow. A reusable workflow calls this
+// repository's actions by the same tag, so its steps are read too.
 const FILES = [
   'README.md',
   '.github/workflows/changelog.yml',
@@ -17,7 +18,7 @@ const FILES = [
     .map((file) => path.join('templates', file)),
 ];
 
-const REFERENCE = /attenzione\/shipitto\/\.github\/workflows\/[\w-]+\.yml@v(\d+)/g;
+const REFERENCE = /attenzione\/shipitto\/(?:\.github\/workflows\/[\w-]+\.yml|\.github\/actions\/[\w-]+)@v(\d+)/g;
 
 function references() {
   return FILES.flatMap((file) =>
