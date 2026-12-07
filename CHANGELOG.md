@@ -9,6 +9,13 @@ carrying its type as a prefix, and this project adheres to [Semantic Versioning]
 
 _Incoming fragments: see [.changelog/unreleased/](.changelog/unreleased/)_
 
+## [1.2.1] - 2026-12-08
+
+- chore: update dependencies (4) (#33)
+- fix: the publish workflow is no longer written with every line commented out, a file GitHub fails on every release (#31)
+- ci: actionlint checks this repository's workflows on every pull request (#30)
+- chore: update dependencies (3) (#29)
+
 ## [1.2.0] - 2026-12-04
 
 - feat: the setup skill, run again, checks a repository's setup against the installed shipitto and offers each update (#27)
