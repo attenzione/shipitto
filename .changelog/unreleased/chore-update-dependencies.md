@@ -1,0 +1,5 @@
+- chore: update dependencies (4)
+  - @dprint/json (0.27.0 → 0.28.3)
+  - @dprint/markdown (0.29.1 → 0.30.2)
+  - @dprint/typescript (0.103.1 → 0.104.0)
+  - pnpm (12.25.1 → 12.26.0)

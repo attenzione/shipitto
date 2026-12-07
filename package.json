@@ -51,13 +51,13 @@
     "strip-json-comments": "^5.1.0"
   },
   "devDependencies": {
-    "@dprint/json": "^0.27.0",
-    "@dprint/markdown": "^0.29.1",
-    "@dprint/typescript": "^0.103.1",
+    "@dprint/json": "^0.28.3",
+    "@dprint/markdown": "^0.30.2",
+    "@dprint/typescript": "^0.104.0",
     "dprint": "^0.66.1",
     "dprint-plugin-yaml": "^0.6.0"
   },
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": ">=22"
   },
