@@ -1,9 +1,9 @@
 # shipitto
 
-A Node CLI (`bin/`, `src/`), agent skills (`skills/`), the files `shipitto init`
-writes (`templates/`), two reusable GitHub workflows (`.github/workflows/changelog.yml`,
-`dependabot.yml`) and the composite action the Dependabot workflow commits with
-(`.github/actions/signed-commit`). [`README.md`](README.md) describes what each does for a
+A Node CLI (`bin/`, `src/`), agent skills (`skills/`), the files `shipitto init` writes and the
+publish workflow the `shipitto-setup` skill copies (`templates/`), two reusable GitHub workflows
+(`.github/workflows/changelog.yml`, `dependabot.yml`) and the composite action the Dependabot
+workflow commits with (`.github/actions/signed-commit`). [`README.md`](README.md) describes what each does for a
 repository that adopts it.
 
 ## Working here
@@ -54,7 +54,7 @@ node --test
 node bin/shipitto.js validate
 pnpm install --frozen-lockfile
 pnpm format:check
-actionlint
+actionlint .github/workflows/*.yml templates/workflows/*.yml
 ```
 
 ### Release steps

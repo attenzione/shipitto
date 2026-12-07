@@ -1,6 +1,6 @@
 ---
 name: shipitto-setup
-description: 'Set a repository up for shipitto: scaffold .changelog/, CHANGELOG.md, .shipitto.json and the workflows, find the files that carry the version, choose whether the repository ships through pull requests, create the labels, check that Dependabot gives its pull requests typed titles, and optionally rebuild the changelog and its fragments from git history. Run again, it checks a repository that adopted shipitto before against the installed version and offers each update. Use when: adopting shipitto in a repository, checking or updating its setup after an upgrade, or the user says "set up shipitto", "init shipitto", "adopt shipitto", "check the shipitto setup" or "rebuild the changelog from history". Trigger words: shipitto setup, set up shipitto, init shipitto, adopt shipitto, check shipitto setup, rerun shipitto setup, update shipitto setup, changelog setup, rebuild changelog, backfill changelog.'
+description: 'Set a repository up for shipitto: scaffold .changelog/, CHANGELOG.md, .shipitto.json and the workflows, find the files that carry the version, choose whether the repository ships through pull requests, create the labels, check that Dependabot gives its pull requests typed titles, add the publish workflow when a release has something to publish, and optionally rebuild the changelog and its fragments from git history. Run again, it checks a repository that adopted shipitto before against the installed version and offers each update. Use when: adopting shipitto in a repository, checking or updating its setup after an upgrade, or the user says "set up shipitto", "init shipitto", "adopt shipitto", "check the shipitto setup" or "rebuild the changelog from history". Trigger words: shipitto setup, set up shipitto, init shipitto, adopt shipitto, check shipitto setup, rerun shipitto setup, update shipitto setup, changelog setup, rebuild changelog, backfill changelog.'
 ---
 
 # shipitto setup
@@ -80,9 +80,9 @@ upgrade. The `skills` CLI copies them instead, so after an upgrade add each one 
 ## 2. Scaffold
 
 **On a rerun**, first check which files of the table below are missing, and name them to the
-user: the repository may have deleted one on purpose, such as `publish.yml`, or
-`dependabot-fragment.yml` where no Dependabot runs. Run `init` only on a yes. It creates every
-missing file, so delete again each one the user declined, before step 9 commits it.
+user: the repository may have deleted one on purpose, such as `dependabot-fragment.yml` where no
+Dependabot runs. Run `init` only on a yes. It creates every missing file, so delete again each
+one the user declined, before step 10 commits it.
 
 ```bash
 pnpm exec shipitto init
@@ -100,10 +100,10 @@ the user, and correct `branches:` in that file when it is not the default.
 | `.shipitto.json`                                 | The configuration.                                                       |
 | `.github/workflows/changelog.yml`                | Fails a pull request that adds no fragment, or whose title has no type.  |
 | `.github/workflows/dependabot-fragment.yml`      | Writes the fragment for each Dependabot pull request.                    |
-| `.github/workflows/publish.yml`                  | Commented-out examples of what to publish when a release is released.    |
 | `.github/release.yml`                            | How GitHub groups pull requests in a release's description.              |
 
-When `CHANGELOG.md` existed before, `init` did not touch it. Step 8 decides what happens to it.
+When `CHANGELOG.md` existed before, `init` did not touch it. Step 9 decides what happens to it.
+`init` writes no publish workflow: step 8 adds one when the repository has something to publish.
 
 The Dependabot workflow commits each fragment through GitHub's API, and GitHub signs such a commit
 made with `GITHUB_TOKEN`, so a default branch that requires signed commits accepts it. The
@@ -131,7 +131,7 @@ difference to the user, and offer to take the template's version of what it chan
 keeping what the repository added on purpose, such as an extra trigger or a category. Check that
 the `@v<major>` in each `uses: attenzione/shipitto/…` is the major of the installed version; a
 `uses:` of any other action keeps its own version. Leave `publish.yml` and `CHANGELOG.md` out of
-the comparison: the repository owns them.
+the comparison: the repository owns them, and step 8 checks `publish.yml`.
 
 Check the token too. `CHANGELOG_TOKEN` has to be in both sets of secrets, the repository's own or
 the organization's shared with the repository; report it when it is in only one:
@@ -323,18 +323,53 @@ steps with what the CI workflow and step 3 give now. Offer to correct what diffe
 
   The `event_name` test keeps the job running for the workflow's other triggers, such as a push
   to the default branch.
-- Open `.github/workflows/publish.yml` with the user. Every line is commented out. Ask whether
-  to uncomment one of its example jobs now: publish to npm, push a Docker image, attach build
-  output to the release, or move a major tag. The npm job publishes through npm's trusted
-  publishing, with no token. Tell the user to add a trusted publisher for the repository and
-  `publish.yml` in the package's settings on npmjs.com. A package not yet on npm has to publish
-  its first version from a terminal, since npm takes a trusted publisher only for a package that
-  exists.
 
-## 8. Rebuild the changelog from git history
+## 8. Publish on release
+
+Ask whether a release publishes something: a package to a registry, a container image, build
+output attached to the release, or a major tag (`v1`) that others refer to.
+
+On a yes, copy the template from the installed package, and with the user uncomment the example
+jobs that fit:
+
+```bash
+cp node_modules/@attenzione/shipitto/templates/workflows/publish.yml .github/workflows/publish.yml
+```
+
+| Job         | Does                                                         |
+| ----------- | ------------------------------------------------------------ |
+| `npm`       | Publishes the package to npm.                                |
+| `docker`    | Builds a container image and pushes it to GitHub's registry. |
+| `assets`    | Builds something and attaches it to the release.             |
+| `major-tag` | Moves the major tag to the release.                          |
+
+Adapt each job to the repository: its build command, and where it keeps the version when it has
+no `package.json`. Then delete the `nothing` job and the examples left commented out. The npm job
+publishes through npm's trusted publishing, with no token. Tell the user to add a trusted
+publisher for the repository and `publish.yml` in the package's settings on npmjs.com. A package
+not yet on npm has to publish its first version from a terminal, since npm takes a trusted
+publisher only for a package that exists.
+
+On a no, offer the template as it is, as a placeholder: its one job, `nothing`, has `if: false`
+and never runs, and the examples stay commented out for later. On a no to that too, write no
+file.
+
+Never leave a `publish.yml` with every line commented out: GitHub fails a workflow file that has
+no job, on every release.
+
+**On a rerun**, act on what `.github/workflows/publish.yml` holds:
+
+| What it holds                                         | What to do                                                                                                       |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| No file                                               | Ask as on a first run.                                                                                           |
+| Every line commented out, as `init` wrote it to 1.2.0 | Tell the user it fails on every release. Offer to fill it as above, to swap in the placeholder, or to delete it. |
+| The placeholder, with `nothing` as its only job       | Ask whether a release publishes something now. Change it only on a yes.                                          |
+| Jobs that run                                         | The repository owns it: leave it as it is, unless the user names something new to publish.                       |
+
+## 9. Rebuild the changelog from git history
 
 Ask whether to rebuild the changelog and its fragments from the repository's history. The
-rebuild replaces `CHANGELOG.md`, so the answer is the user's. Skip to step 9 on a no.
+rebuild replaces `CHANGELOG.md`, so the answer is the user's. Skip to step 10 on a no.
 
 **On a rerun**, when `.changelog/releases/` holds a version, the changelog is shipitto's already:
 skip this step unless the user asks for the rebuild.
@@ -401,7 +436,7 @@ rules. The next `release-it` run folds them in.
 The rebuild creates no tag for a past version. Show the user the new `CHANGELOG.md` and the
 number of fragments per version, and let them read it before it is committed.
 
-## 9. Ship the setup
+## 10. Ship the setup
 
 Commit the setup through the repository's own way of shipping: the `pull-request` skill, or
 `commit` and `push` in a repository without pull requests. Its fragment:

@@ -24,7 +24,6 @@ const FILES = [
   ['.github/release.yml', 'release.yml'],
   ['.github/workflows/changelog.yml', 'workflows/changelog.yml'],
   ['.github/workflows/dependabot-fragment.yml', 'workflows/dependabot-fragment.yml'],
-  ['.github/workflows/publish.yml', 'workflows/publish.yml'],
 ];
 
 // The default branch as the remote reports it. A repository that was pushed but never cloned or
