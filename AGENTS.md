@@ -16,6 +16,9 @@ repository that adopts it.
   `dependabot.yml` run them. Everything else uses Node's own modules. The development
   dependencies are dprint and its plugins.
 - Format with `pnpm format`. `dprint.jsonc` holds the settings; JavaScript prefers single quotes.
+- Lint the workflows with [actionlint](https://github.com/rhysd/actionlint), which has no npm
+  package: install it from the system's package manager, such as `brew install actionlint`, and
+  shellcheck beside it to check the `run:` scripts. CI runs it through `raven-actions/actionlint`.
 - Run the CLI from the checkout as `node bin/shipitto.js <command>`. This repository cannot depend
   on itself, so where a skill says `pnpm exec shipitto`, use that form here.
 - `.claude/skills` links to `skills/`, so the skills in this repository are the ones an agent
@@ -51,6 +54,7 @@ node --test
 node bin/shipitto.js validate
 pnpm install --frozen-lockfile
 pnpm format:check
+actionlint
 ```
 
 ### Release steps

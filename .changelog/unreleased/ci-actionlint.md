@@ -1,0 +1,1 @@
+- ci: actionlint checks this repository's workflows on every pull request

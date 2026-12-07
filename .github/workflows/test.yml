@@ -65,3 +65,15 @@ jobs:
 
       - name: Check formatting
         run: pnpm format:check
+
+  actionlint:
+    name: Lint workflows
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      # Downloads the latest actionlint, and checks the run: scripts with shellcheck.
+      - name: Run actionlint
+        uses: raven-actions/actionlint@v2
