@@ -1,0 +1,4 @@
+- chore: update dependencies (3)
+  - @dprint/json (0.26.0 → 0.27.0)
+  - @dprint/typescript (0.101.0 → 0.103.1)
+  - dprint (0.66.0 → 0.66.1)
