@@ -14,7 +14,6 @@ const FILES = [
   '.github/release.yml',
   '.github/workflows/changelog.yml',
   '.github/workflows/dependabot-fragment.yml',
-  '.github/workflows/publish.yml',
 ];
 
 const DEPENDABOT = '.github/workflows/dependabot-fragment.yml';
@@ -116,16 +115,13 @@ describe('init', () => {
     }
   });
 
-  it('writes a publish workflow with every line commented out', async () => {
+  it('writes no publish workflow, which the setup skill copies instead', async () => {
     const cwd = makeRepo({}, { git: false });
-    await init([], context(cwd));
+    const ctx = context(cwd);
+    await init([], ctx);
 
-    const lines = read(cwd, '.github/workflows/publish.yml').split('\n');
-    assert.deepEqual(
-      lines.filter((line) => line.trim() && !line.startsWith('#')),
-      [],
-    );
-    assert.ok(lines.includes('#     types: [released]'));
+    assert.equal(exists(cwd, '.github/workflows/publish.yml'), false);
+    assert.equal(ctx.out.some((line) => line.includes('publish.yml')), false);
   });
 
   it('leaves a repository that can be released', async () => {

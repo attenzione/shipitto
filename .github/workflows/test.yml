@@ -74,6 +74,9 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      # Downloads the latest actionlint, and checks the run: scripts with shellcheck.
+      # Downloads the latest actionlint, and checks the run: scripts with shellcheck. The templates
+      # are workflows a repository runs once init or the setup skill copies them.
       - name: Run actionlint
         uses: raven-actions/actionlint@v2
+        with:
+          files: .github/workflows/*.yml, templates/workflows/*.yml

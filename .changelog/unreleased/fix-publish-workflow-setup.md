@@ -1,0 +1,4 @@
+- fix: the publish workflow is no longer written with every line commented out, a file GitHub fails on every release
+  - `shipitto init` no longer writes it. The `shipitto-setup` skill copies it when a release has something to publish.
+  - The template is a whole workflow whose one job never runs, and the skill offers it as a placeholder.
+  - Run again, the skill offers to fill, replace or delete a `publish.yml` that `init` wrote before.

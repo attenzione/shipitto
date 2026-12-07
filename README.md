@@ -29,7 +29,6 @@ through `npx`, without installing the repository's dependencies. shipitto needs 
 | `.shipitto.json`                                 | The [configuration](#configuration).                                     |
 | `.github/workflows/changelog.yml`                | Calls the [fragment check](#workflows).                                  |
 | `.github/workflows/dependabot-fragment.yml`      | Calls the [Dependabot workflow](#workflows).                             |
-| `.github/workflows/publish.yml`                  | The [publish template](#publish-template), every line commented out.     |
 | `.github/release.yml`                            | How GitHub groups pull requests in a release's description.              |
 
 The Dependabot workflow runs for pull requests against the default branch. `init` reads it from
@@ -72,7 +71,8 @@ pnpm skills add ./node_modules/@attenzione/shipitto/skills/pull-request
 
 Then run the `shipitto-setup` skill. It finds the files that carry the version, asks how the
 repository ships, creates the labels, checks that Dependabot gives its pull requests typed titles,
-and can rebuild the changelog from git history.
+adds the [publish workflow](#publish-template) when a release has something to publish, and can
+rebuild the changelog from git history.
 
 Run the skill again after upgrading shipitto. It compares the workflows with the new templates,
 checks each setting it would have made, and offers every update before making it.
@@ -227,7 +227,7 @@ The skills follow the [agent skills](https://agentskills.io) format and call the
 | `changelog-fragment`  | Writes a fragment, one headline per idea.                                                                                                                                                                                     |
 | `dependency-fragment` | Writes the fragment for a dependency bump.                                                                                                                                                                                    |
 | `release-it`          | Asks for the bump, writes the release and opens the release pull request. Run again after the merge, it tags `v<version>` and publishes the GitHub Release, whose description GitHub generates from the merged pull requests. |
-| `shipitto-setup`      | Sets a repository up, and can rebuild its changelog and fragments from git history. Run again, checks the setup against the installed version.                                                                                |
+| `shipitto-setup`      | Sets a repository up, adds the publish workflow when a release publishes something, and can rebuild its changelog and fragments from git history. Run again, checks the setup against the installed version.                  |
 
 The skills read two things from the repository's `AGENTS.md` or `CLAUDE.md`: the checks to run
 before a pull request, and the release steps beyond the version files and `CHANGELOG.md`.
@@ -319,16 +319,27 @@ Both take these inputs:
 
 ## Publish template
 
-`init` writes `.github/workflows/publish.yml` with every line commented out, so it does nothing
-until you uncomment the parts you need. Its trigger is `release: types: [released]`: it runs when
-the `release-it` skill publishes the GitHub Release. Because you create the release yourself,
-GitHub starts the workflow; a release created by another workflow's default token would not.
+`init` writes no publish workflow. The `shipitto-setup` skill copies
+`templates/workflows/publish.yml` to `.github/workflows/publish.yml` when a release has something
+to publish, and uncomments the jobs it needs. To do it by hand:
+
+```bash
+cp node_modules/@attenzione/shipitto/templates/workflows/publish.yml .github/workflows/publish.yml
+```
+
+As it ships, the template publishes nothing. Its one live job, `nothing`, has `if: false`, since
+GitHub fails a workflow file with no job, such as one with every line commented out. Delete it
+once one of the example jobs is in use.
+
+Its trigger is `release: types: [released]`: it runs when the `release-it` skill publishes the
+GitHub Release. Because you create the release yourself, GitHub starts the workflow; a release
+created by another workflow's default token would not.
 
 A prerelease does not start it. Add `prereleased` to the types to publish prereleases too: the
 `npm` job then publishes one under the dist-tag `next`, the `docker` job leaves `latest` where it
 is, and the `major-tag` job does not run.
 
-The template holds four example jobs:
+The template holds four example jobs, commented out:
 
 | Job         | Does                                                                    |
 | ----------- | ----------------------------------------------------------------------- |

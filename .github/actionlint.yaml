@@ -1,0 +1,6 @@
+# The publish template's placeholder job has `if: false` on purpose: GitHub fails a workflow with no
+# job, and that job holds the place without running.
+paths:
+  templates/workflows/publish.yml:
+    ignore:
+      - 'constant expression "false" in condition'

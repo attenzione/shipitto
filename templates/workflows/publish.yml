@@ -1,24 +1,33 @@
 # Publish
 #
 # Runs when a GitHub Release is released, which is the last thing the release-it skill does.
-# Every line here is commented out, so this file does nothing yet. To use it, uncomment the
-# header (name, on, permissions, jobs) and the jobs you need, and delete the rest.
+# As it is, this file publishes nothing: its one job, `nothing`, never runs, and the example jobs
+# below it are commented out. To publish, uncomment the jobs you need, then delete `nothing` and
+# the examples you left.
 #
-# Each job first checks that the release's tag is "v" and the version in package.json, so a
-# release made by hand from the wrong commit publishes nothing.
+# Each example job first checks that the release's tag is "v" and the version in package.json, so
+# a release made by hand from the wrong commit publishes nothing.
 
-# name: Publish
-#
-# on:
-#   release:
-#     # A prerelease does not start this. To publish prereleases too, add `prereleased` to the
-#     # types: the jobs below then treat one as the comments on them say.
-#     types: [released]
-#
-# permissions:
-#   contents: read
-#
-# jobs:
+name: Publish
+
+on:
+  release:
+    # A prerelease does not start this. To publish prereleases too, add `prereleased` to the
+    # types: the jobs below then treat one as the comments on them say.
+    types: [released]
+
+permissions:
+  contents: read
+
+jobs:
+  # GitHub fails a workflow that has no job, so this one holds the place and never runs. Delete it
+  # once a job below is in use.
+  nothing:
+    name: Nothing to publish
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 0
 
 #   # ---------------------------------------------------------------------------------------
 #   # Publish the package to npm through npm's trusted publishing, with no token. In the
