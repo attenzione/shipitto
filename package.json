@@ -52,9 +52,9 @@
   },
   "devDependencies": {
     "@dprint/json": "^0.28.3",
-    "@dprint/markdown": "^0.30.2",
-    "@dprint/typescript": "^0.104.0",
-    "dprint": "^0.66.1",
+    "@dprint/markdown": "^0.31.1",
+    "@dprint/typescript": "^0.104.1",
+    "dprint": "^0.66.3",
     "dprint-plugin-yaml": "^0.6.0"
   },
   "packageManager": "pnpm@12.26.0",

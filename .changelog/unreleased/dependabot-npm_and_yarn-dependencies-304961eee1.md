@@ -1,0 +1,4 @@
+- chore: update dependencies (3)
+  - @dprint/markdown (0.30.2 → 0.31.1)
+  - @dprint/typescript (0.104.0 → 0.104.1)
+  - dprint (0.66.1 → 0.66.3)
