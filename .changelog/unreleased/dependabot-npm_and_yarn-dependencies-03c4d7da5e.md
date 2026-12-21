@@ -1,0 +1,3 @@
+- chore: update dependencies (2)
+  - @dprint/typescript (0.104.1 → 0.104.2)
+  - dprint (0.66.3 → 0.67.1)
