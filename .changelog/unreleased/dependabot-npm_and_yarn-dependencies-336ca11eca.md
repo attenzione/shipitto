@@ -1,0 +1,1 @@
+- chore: update dprint (0.67.1 → 0.67.2)
